@@ -22,6 +22,8 @@ import java.util.Locale;
 
 public class QuestSplashRenderer {
     private static final int MAX_PENDING_SPLASHES = 32;
+    // Loading and skipped render passes should not consume the presentation.
+    private static final long MAX_FRAME_ADVANCE_MS = 100;
     private static final float TIME_ENTER = 700f;
     private static final float TIME_HOLD = 2900f;
     private static final float TIME_EXIT = 500f;
@@ -31,7 +33,8 @@ public class QuestSplashRenderer {
     private static final SplashSequenceQueue<SplashRequest> SEQUENCE =
             new SplashSequenceQueue<>(MAX_PENDING_SPLASHES);
     private static State currentState = State.ENTER;
-    private static long startTime = 0;
+    private static long lastFrameTime = -1;
+    private static long elapsed = 0;
     private static long exitStartTime = 0;
     private static float skipStartX = 0f;
     private static float lastRenderX = 0f;
@@ -67,12 +70,13 @@ public class QuestSplashRenderer {
     private static void enqueue(SplashRequest request) {
         boolean startImmediately = !SEQUENCE.isActive();
         if (SEQUENCE.enqueue(request) && startImmediately) {
-            resetAnimation(Util.getMillis());
+            lastFrameTime = -1;
+            resetAnimation();
         }
     }
 
-    private static void resetAnimation(long now) {
-        startTime = now;
+    private static void resetAnimation() {
+        elapsed = 0;
         currentState = State.ENTER;
         exitStartTime = 0;
         skipStartX = 0f;
@@ -93,7 +97,8 @@ public class QuestSplashRenderer {
 
     public static void clear() {
         SEQUENCE.clear();
-        resetAnimation(0L);
+        lastFrameTime = -1;
+        resetAnimation();
     }
 
     public static boolean mouseClicked() {
@@ -102,19 +107,22 @@ public class QuestSplashRenderer {
         if (currentState == State.ENTER) return false;
 
         currentState = State.EXIT;
-        exitStartTime = Util.getMillis();
+        exitStartTime = elapsed;
         skipStartX = lastRenderX;
 
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.5f));
         return true;
     }
 
-    public static void render(GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
+    public static void render(GuiGraphics guiGraphics, int screenWidth, int screenHeight) {
         SplashRequest request = SEQUENCE.current();
         if (request == null) return;
 
         long now = Util.getMillis();
-        long elapsed = now - startTime;
+        if (lastFrameTime >= 0) {
+            elapsed += Math.min(now - lastFrameTime, MAX_FRAME_ADVANCE_MS);
+        }
+        lastFrameTime = now;
 
         if (currentState == State.ENTER && elapsed >= TIME_ENTER) {
             currentState = State.HOLD;
@@ -122,19 +130,18 @@ public class QuestSplashRenderer {
 
         if (currentState == State.HOLD && elapsed >= TIME_ENTER + TIME_HOLD) {
             currentState = State.EXIT;
-            exitStartTime = now;
+            exitStartTime = elapsed;
             skipStartX = lastRenderX;
         }
 
         HudCursorManager.requestPointer(requestsPointerCursor());
 
         if (currentState == State.EXIT) {
-            long exitElapsed = now - exitStartTime;
+            long exitElapsed = elapsed - exitStartTime;
             if (exitElapsed >= TIME_EXIT) {
                 request = SEQUENCE.completeActive();
                 if (request == null) return;
-                resetAnimation(now);
-                elapsed = 0L;
+                resetAnimation();
             }
         }
 
@@ -187,7 +194,7 @@ public class QuestSplashRenderer {
             scaleAnim = finalScale;
 
         } else if (currentState == State.EXIT) {
-            float t = (now - exitStartTime) / TIME_EXIT;
+            float t = (elapsed - exitStartTime) / TIME_EXIT;
             t = Math.min(1.0f, t);
             float easeIn = (float) Math.pow(t, 4.0);
 
@@ -219,7 +226,7 @@ public class QuestSplashRenderer {
         }
 
         guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0, 0, 4000f);
+        guiGraphics.pose().translate(0, 0, 500f);
         RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();

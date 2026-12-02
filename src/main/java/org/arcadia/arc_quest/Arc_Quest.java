@@ -38,7 +38,6 @@ import org.arcadia.arc_quest.integration.jei.JeiCatalogBuiltins;
 import org.arcadia.arc_quest.client.hud.dialogue.DialogueScreen;
 import org.arcadia.arc_quest.client.hud.guide.GuideSplashOverlay;
 import org.arcadia.arc_quest.client.hud.gacha.GachaResultOverlay;
-import org.arcadia.arc_quest.client.hud.quest.splash.QuestSplashOverlay;
 import org.arcadia.arc_quest.client.hud.quest.splash.QuestSplashRenderer;
 import org.arcadia.arc_quest.client.hud.questmarker.MarkerHudRenderer;
 import org.arcadia.arc_quest.client.ponder.QuestPonderPlugin;
@@ -168,7 +167,6 @@ public class Arc_Quest {
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(MOD_ID, "quest_tracker"), QuestTrackerPanel.INSTANCE);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(MOD_ID, "quest_hud"), QuestHudOverlay.INSTANCE);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(MOD_ID, "quest_toasts"), QuestNotificationOverlay.INSTANCE);
-            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(MOD_ID, "quest_splash"), QuestSplashOverlay.INSTANCE);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(MOD_ID, "guide_splash"), GuideSplashOverlay.INSTANCE);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(MOD_ID, "gacha_result"), GachaResultOverlay.INSTANCE);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(MOD_ID, "guide_popup"), GuidePopupOverlay.INSTANCE);
@@ -191,10 +189,8 @@ public class Arc_Quest {
                 event.setCanceled(true);
                 return;
             }
-            if (QuestSplashRenderer.isActive()) {
-                if (!event.getName().equals(ResourceLocation.fromNamespaceAndPath(MOD_ID, "quest_splash"))) {
-                    event.setCanceled(true);
-                }
+            if (QuestSplashRenderer.isActive() && Minecraft.getInstance().getOverlay() == null) {
+                event.setCanceled(true);
             }
         }
     }

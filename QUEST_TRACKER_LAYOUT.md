@@ -57,7 +57,7 @@ style = "CLASSIC"
 | `arc_quest:quest_tracker` | 任务追踪器 | 保持独立注册，增加可选样式 |
 | `arc_quest:quest_hud` | 旧通知 API 兼容入口 | 保留注册 ID，实际渲染为空 |
 | `arc_quest:quest_toasts` | 任务、阶段、集合通知和待办 | 唯一左侧通知入口，由 `QuestNotificationOverlay` 接管实际绘制 |
-| `arc_quest:quest_splash` | 任务启动、阶段等横幅 | 已注册，删除旧入口重复绘制 |
+| 任务 Splash | 任务启动、阶段等横幅 | 在 HUD 或界面绘制完成后显示 |
 | `arc_quest:guide_splash` | 指南横幅 | 已注册，删除旧入口重复绘制 |
 | `arc_quest:gacha_result` | 抽卡结果 | 已注册，清理逐 Overlay 回调及抽卡 Screen 内的重复绘制 |
 | `arc_quest:guide_popup` | 指南弹窗 | `GuidePopupOverlay` 直接实现 `LayeredDraw.Layer`，新增注册 |

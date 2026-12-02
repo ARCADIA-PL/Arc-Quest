@@ -8,6 +8,7 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.arcadia.arc_quest.Arc_Quest;
@@ -36,9 +37,16 @@ public class ClientHudEvents {
         HudCursorManager.beginHudFrame();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderGuiPost(RenderGuiEvent.Post event) {
-        if (Minecraft.getInstance().screen == null) HudCursorManager.applyHudFrame();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen != null) return;
+        if (minecraft.getOverlay() == null && QuestSplashRenderer.isActive()) {
+            var graphics = event.getGuiGraphics();
+            HudCursorManager.renderHud(() -> QuestSplashRenderer.render(
+                    graphics, graphics.guiWidth(), graphics.guiHeight()));
+        }
+        HudCursorManager.applyHudFrame();
     }
 
     @SubscribeEvent
@@ -48,7 +56,7 @@ public class ClientHudEvents {
         boolean cursorFrame = beginInteractiveOverlayCursorFrame();
         try {
             if (QuestSplashRenderer.isActive()) {
-                QuestSplashRenderer.render(event.getGuiGraphics(), event.getPartialTick(),
+                QuestSplashRenderer.render(event.getGuiGraphics(),
                         event.getScreen().width,
                         event.getScreen().height);
             }
@@ -126,7 +134,8 @@ public class ClientHudEvents {
 
     @SubscribeEvent
     public static void onInputMouseClickPre(InputEvent.MouseButton.Pre event) {
-        if (Minecraft.getInstance().screen != null) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen != null || minecraft.getOverlay() != null) return;
 
         if (QuestSplashRenderer.isActive() && event.getButton() == 0) {
             if (QuestSplashRenderer.mouseClicked()) {

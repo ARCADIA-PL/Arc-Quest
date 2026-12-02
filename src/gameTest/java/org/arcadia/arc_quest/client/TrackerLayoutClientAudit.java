@@ -30,7 +30,6 @@ import org.arcadia.arc_quest.client.hud.QuestHudOverlay;
 import org.arcadia.arc_quest.client.hud.gacha.GachaResultOverlay;
 import org.arcadia.arc_quest.client.hud.guide.GuidePopupOverlay;
 import org.arcadia.arc_quest.client.hud.guide.GuideSplashOverlay;
-import org.arcadia.arc_quest.client.hud.quest.splash.QuestSplashOverlay;
 import org.arcadia.arc_quest.client.hud.quest.toast.QuestNotificationOverlay;
 import org.arcadia.arc_quest.client.hud.quest.tracker.QuestTrackerPanel;
 import org.arcadia.arc_quest.client.hud.quest.tracker.TrackerConstants;
@@ -310,20 +309,19 @@ public final class TrackerLayoutClientAudit {
         int tracker = requireOverlay("quest_tracker", QuestTrackerPanel.INSTANCE);
         int hud = requireOverlay("quest_hud", QuestHudOverlay.INSTANCE);
         int notifications = requireOverlay("quest_toasts", QuestNotificationOverlay.INSTANCE);
-        int questSplash = requireOverlay("quest_splash", QuestSplashOverlay.INSTANCE);
         int guideSplash = requireOverlay("guide_splash", GuideSplashOverlay.INSTANCE);
         int gacha = requireOverlay("gacha_result", GachaResultOverlay.INSTANCE);
         int guidePopup = requireOverlay("guide_popup", GuidePopupOverlay.INSTANCE);
         int markers = requireOverlay("quest_markers", MarkerHudRenderer.INSTANCE);
-        check(tracker < hud && hud < notifications && notifications < questSplash
-                        && questSplash < guideSplash && guideSplash < gacha && gacha < guidePopup,
-                "ArcQ overlay order changed: tracker/hud/toasts/questSplash/guideSplash/gacha/guidePopup="
-                        + tracker + "/" + hud + "/" + notifications + "/" + questSplash + "/"
+        check(tracker < hud && hud < notifications && notifications < guideSplash
+                        && guideSplash < gacha && gacha < guidePopup,
+                "ArcQ overlay order changed: tracker/hud/toasts/guideSplash/gacha/guidePopup="
+                        + tracker + "/" + hud + "/" + notifications + "/"
                         + guideSplash + "/" + gacha + "/" + guidePopup);
         var crosshair = NeoForgeGuiLayerProbe.findOverlay(VanillaGuiLayers.CROSSHAIR);
         check(crosshair != null && markers > NeoForgeGuiLayerProbe.getOverlays().indexOf(crosshair),
                 "Quest markers are not registered above the vanilla crosshair");
-        LOG.info("{} OVERLAYS eightIds=true identities=true uniqueSingletons=true relativeOrder=true markersAboveCrosshair=true", MARKER);
+        LOG.info("{} OVERLAYS sevenIds=true identities=true uniqueSingletons=true relativeOrder=true markersAboveCrosshair=true", MARKER);
     }
 
     private static int requireOverlay(String name, LayeredDraw.Layer expected) {
