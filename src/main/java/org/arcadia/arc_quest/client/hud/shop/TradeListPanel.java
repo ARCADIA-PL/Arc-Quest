@@ -249,7 +249,7 @@ public class TradeListPanel {
             int cx = rx + 8, cy = drawY, cw = rw - 16, ch = CARD_HEIGHT;
 
             HudDraw.surface(g, cx, cy, cx + cw, cy + ch, (bgA << 24) | 0x05050A, alpha, OrePalette.isChromatic(bRgb) ? bRgb : screen.getThemeColorForEntry(entry));
-            if (!HudDraw.isOre()) drawFastFrame(g, cx, cy, cw, ch, 1, (bdA << 24) | (bRgb & 0xFFFFFF));
+            if (!HudDraw.suppressLegacyChrome()) drawFastFrame(g, cx, cy, cw, ch, 1, (bdA << 24) | (bRgb & 0xFFFFFF));
             TradeUpdateHighlights.draw(g, screen.getShopId(), entry.getEntryId(), cx, cy, cw, ch, alpha);
 
             if (contentScale > 0.01f) {
@@ -259,7 +259,7 @@ public class TradeListPanel {
                 g.pose().scale(aScale, aScale, 1f);
                 g.pose().translate(-(cx + cw / 2f), -(cy + ch / 2f), 0);
 
-                if (state.onCd || state.maxed || state.locked) {
+                if (!HudDraw.suppressLegacyChrome() && (state.onCd || state.maxed || state.locked)) {
                     int pA = (int) (255 * alpha * (0.6f + 0.4f * pulse));
                     int pC = state.onCd ? 0xFF6666 : (state.maxed ? 0xAAAAAA : 0x4488CC);
                     int maskA1 = HudAnimUtil.withAlpha(pC, (int) (pA * 0.1f));
@@ -271,6 +271,9 @@ public class TradeListPanel {
                     HudDraw.fill(g, cx - 1, cy, cx, cy + ch, maskA2);
                     HudDraw.fill(g, cx + cw, cy, cx + cw + 1, cy + ch, maskA2);
                     HudDraw.fill(g, cx, cy, cx + cw, cy + ch, HudAnimUtil.withAlpha(0x000000, (int) (160 * alpha)));
+                } else if (HudDraw.suppressLegacyChrome() && (state.onCd || state.maxed || state.locked)) {
+                    int pC = state.onCd ? 0xE3350D : (state.maxed ? 0x94A3B8 : 0x3B82F6);
+                    HudStyleRenderer.outline(g, cx, cy, cw, ch, alpha * (0.65f + 0.35f * pulse), pC);
                 }
 
                 TradeUpdateHighlights.badge(g, font, screen.getShopId(), entry.getEntryId(), cx + 7, cy + 3, alpha);

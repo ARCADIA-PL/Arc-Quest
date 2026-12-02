@@ -32,6 +32,7 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
     private final QuestTrackerPanel preview = new QuestTrackerPanel();
     private TrackerLayout.Settings draft;
     private TrackerStyle draftStyle;
+    private boolean draftEnabled;
     private TrackerLayout.Frame frame;
     private Gesture gesture = Gesture.NONE;
     private TrackerLayout.Settings dragSettings;
@@ -47,8 +48,8 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
     private int lastToolbarHeight = -1;
     private TrackerStyle lastToolbarStyle;
     private String lastToolbarLanguage;
-    private Button smaller;
-    private Button larger;
+    private Button scaleButton;
+    private Button visibilityButton;
     private Button reset;
     private Button cancel;
     private Button save;
@@ -63,6 +64,7 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         this.themeColor = themeColor & 0xFFFFFF;
         this.draft = ArcQuestTrackerConfig.layout();
         this.draftStyle = ArcQuestTrackerConfig.style();
+        this.draftEnabled = ArcQuestTrackerConfig.enabled();
     }
 
     /** Current unsaved layout, also useful to integrations inspecting the editor. */
@@ -72,6 +74,10 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
 
     public TrackerStyle draftStyle() {
         return draftStyle;
+    }
+
+    public boolean draftEnabled() {
+        return draftEnabled;
     }
 
     /** Screen-space preview bounds; available after the screen has initialized. */
@@ -89,22 +95,29 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
                 resolveFrame();
             }, style));
         }
-        smaller = addRenderableWidget(new EditorButton(Component.literal("−"),
-                button -> changeScale(draft.scale() - SCALE_STEP),
-                Component.translatable("gui.arc_quest.tracker_layout.smaller")));
-        larger = addRenderableWidget(new EditorButton(Component.literal("+"),
-                button -> changeScale(draft.scale() + SCALE_STEP),
-                Component.translatable("gui.arc_quest.tracker_layout.larger")));
+        scaleButton = addRenderableWidget(new EditorButton(
+                scaleButtonMessage(300),
+                button -> openScaleSlider(),
+                Component.translatable("gui.arc_quest.tracker_layout.scale_title")));
+        visibilityButton = addRenderableWidget(new EditorButton(
+                visibilityButtonMessage(),
+                button -> {
+                    draftEnabled = !draftEnabled;
+                    button.setMessage(visibilityButtonMessage());
+                },
+                () -> draftEnabled));
         reset = addRenderableWidget(new EditorButton(
                 Component.translatable("gui.arc_quest.tracker_layout.reset"), button -> {
             draft = TrackerLayout.DEFAULT;
             draftStyle = TrackerStyle.CLASSIC;
+            draftEnabled = true;
+            visibilityButton.setMessage(visibilityButtonMessage());
             resolveFrame();
         }));
         cancel = addRenderableWidget(new EditorButton(CommonComponents.GUI_CANCEL, button -> onClose()));
         save = addRenderableWidget(new EditorButton(
                 Component.translatable("gui.arc_quest.tracker_layout.save"), button -> {
-            ArcQuestTrackerConfig.save(draft, draftStyle);
+            ArcQuestTrackerConfig.save(draft, draftStyle, draftEnabled);
             onClose();
         }));
         resolveFrame();
@@ -132,8 +145,8 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         if (gesture == Gesture.NONE) layoutToolbar();
         renderSelection(graphics, mouseX, mouseY);
         renderToolbar(graphics);
-        smaller.active = draft.scale() > TrackerLayout.MIN_SCALE + 0.0001;
-        larger.active = draft.scale() < TrackerLayout.MAX_SCALE - 0.0001;
+        scaleButton.setMessage(scaleButtonMessage(toolbar.width()));
+        visibilityButton.setMessage(visibilityButtonMessage());
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.flush();
     }
@@ -160,22 +173,41 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         HudDraw.fill(graphics, right - 7, bottom - 2, right + 1, bottom + 1, handleColor);
         HudDraw.fill(graphics, right - 2, bottom - 7, right + 1, bottom + 1, handleColor);
         HudDraw.fill(graphics, right - 7, bottom - 6, right - 4, bottom - 4, handleColor);
+        if (!draftEnabled) {
+            HudDraw.fill(graphics, left, top, right, bottom, 0x7A0B1018);
+            Component hiddenLabel = Component.translatable("gui.arc_quest.tracker_layout.hidden_badge");
+            int badgeW = Math.min(Math.max(24, right - left - 8), font.width(hiddenLabel) + 12);
+            int badgeH = font.lineHeight + 6;
+            int badgeX = left + ((right - left) - badgeW) / 2;
+            int badgeY = top + ((bottom - top) - badgeH) / 2;
+            HudDraw.fill(graphics, badgeX, badgeY, badgeX + badgeW, badgeY + badgeH, 0xD8141922);
+            HudDraw.drawCenteredString(graphics, font,
+                    StyledTextUtil.fitSingleLine(font, hiddenLabel, Math.max(1, badgeW - 6)),
+                    badgeX + badgeW / 2, badgeY + 3, 0xFFE2EAF4);
+        }
     }
 
     private void renderToolbar(GuiGraphics graphics) {
-        HudAnimUtil.drawFrame(graphics, toolbar.x(), toolbar.y(), toolbar.width(), toolbar.height(),
-                0xF2141922, withAlpha(themeColor, 210));
-        HudDraw.fill(graphics, toolbar.x(), toolbar.y(), toolbar.right(), toolbar.y() + 2,
-                withAlpha(themeColor, 255));
+        if (HudDraw.isStyled()) {
+            HudDraw.surface(graphics, toolbar.x(), toolbar.y(), toolbar.right(), toolbar.bottom(),
+                    0xF2141922, 1f, themeColor);
+            if (!HudDraw.suppressLegacyChrome()) {
+                HudDraw.fill(graphics, toolbar.x(), toolbar.y(), toolbar.right(), toolbar.y() + 2,
+                        withAlpha(themeColor, 255));
+            }
+        } else {
+            HudAnimUtil.drawFrame(graphics, toolbar.x(), toolbar.y(), toolbar.width(), toolbar.height(),
+                    0xF2141922, withAlpha(themeColor, 210));
+            HudDraw.fill(graphics, toolbar.x(), toolbar.y(), toolbar.right(), toolbar.y() + 2,
+                    withAlpha(themeColor, 255));
+        }
         // The title is clipped on very narrow windows; actions always stay inside.
         Component toolbarTitle = toolbar.width() < 230
                 ? Component.translatable("gui.arc_quest.tracker_layout.short_title") : title;
-        HudDraw.drawString(graphics, font, font.plainSubstrByWidth(toolbarTitle.getString(), Math.max(1, toolbar.width() - 125)),
+        int scaleReserve = scaleButtonWidth(toolbar.width()) + 24;
+        HudDraw.drawString(graphics, font, font.plainSubstrByWidth(toolbarTitle.getString(), Math.max(1, toolbar.width() - scaleReserve)),
                 toolbar.x() + 10, toolbar.y() + 13, 0xFFF4F8FF, false);
-        HudDraw.drawCenteredString(graphics, font, Component.translatable(
-                        "gui.arc_quest.mod_config.scale_value", Math.round(draft.scale() * 100)),
-                toolbar.right() - 58, toolbar.y() + 13, withAlpha(themeColor, 255));
-        int textY = toolbar.y() + 60;
+        int textY = toolbar.y() + 84;
         for (FormattedCharSequence line : styleDescriptionLines) {
             HudDraw.drawString(graphics, font, line, toolbar.x() + 10, textY, withAlpha(themeColor, 230), false);
             textY += font.lineHeight + 2;
@@ -192,7 +224,7 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         if (frame != null) {
             int sideSpace = (int) Math.floor(Math.max(frame.x(), width - frame.right()) - MARGIN - 4);
             int verticalSpace = (int) Math.floor(Math.max(frame.y(), height - frame.bottom()) - MARGIN - 4);
-            int ordinaryHeight = 96 + (styleDescriptionLines.size() + hintLines.size()) * (font.lineHeight + 2);
+            int ordinaryHeight = 120 + (styleDescriptionLines.size() + hintLines.size()) * (font.lineHeight + 2);
             // Prefer a narrower side dock over covering the tracker on small GUI viewports.
             if (sideSpace >= 148 && (sideSpace >= 224 || verticalSpace < ordinaryHeight)) {
                 toolbarWidth = Math.min(toolbarWidth, sideSpace);
@@ -202,20 +234,20 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         if (lastToolbarWidth != toolbarWidth || lastToolbarHeight != height
                 || lastToolbarStyle != draftStyle || !language.equals(lastToolbarLanguage)) {
             int lineHeight = font.lineHeight + 2;
-            int lineBudget = Math.max(0, (height - MARGIN * 2 - 94) / lineHeight);
+            int lineBudget = Math.max(0, (height - MARGIN * 2 - 118) / lineHeight);
             List<FormattedCharSequence> descriptions = font.split(
                     Component.translatable(draftStyle.descriptionKey()), Math.max(1, toolbarWidth - 20));
             styleDescriptionLines = descriptions.subList(0, Math.min(descriptions.size(), Math.min(2, lineBudget)));
             List<FormattedCharSequence> allHints = font.split(
                     Component.translatable("gui.arc_quest.tracker_layout.hint"), Math.max(1, toolbarWidth - 20));
             hintLines = allHints.subList(0, Math.min(allHints.size(), Math.max(0, lineBudget - styleDescriptionLines.size())));
-            toolbarTextY = 62 + styleDescriptionLines.size() * lineHeight;
+            toolbarTextY = 86 + styleDescriptionLines.size() * lineHeight;
             lastToolbarWidth = toolbarWidth;
             lastToolbarHeight = height;
             lastToolbarStyle = draftStyle;
             lastToolbarLanguage = language;
         }
-        int toolbarHeight = 96 + (styleDescriptionLines.size() + hintLines.size()) * (font.lineHeight + 2);
+        int toolbarHeight = 120 + (styleDescriptionLines.size() + hintLines.size()) * (font.lineHeight + 2);
         int left = Math.min(MARGIN, Math.max(0, width - toolbarWidth));
         int right = Math.max(0, width - MARGIN - toolbarWidth);
         int top = Math.min(MARGIN, Math.max(0, height - toolbarHeight));
@@ -229,12 +261,13 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         for (Rect candidate : candidates) {
             if (overlap(candidate) < overlap(toolbar)) toolbar = candidate;
         }
-        position(smaller, toolbar.right() - 106, toolbar.y() + 8, 20, 20);
-        position(larger, toolbar.right() - 30, toolbar.y() + 8, 20, 20);
+        int scaleW = scaleButtonWidth(toolbar.width());
+        position(scaleButton, toolbar.right() - 10 - scaleW, toolbar.y() + 8, scaleW, 20);
         int styleWidth = Math.max(1, (toolbar.width() - 28) / 3);
         for (int i = 0; i < styleButtons.length; i++) {
             position(styleButtons[i], toolbar.x() + 10 + i * (styleWidth + 4), toolbar.y() + 34, styleWidth, 20);
         }
+        position(visibilityButton, toolbar.x() + 10, toolbar.y() + 58, Math.max(1, toolbar.width() - 20), 20);
         int buttonWidth = Math.max(1, (toolbar.width() - 32) / 3);
         int buttonY = toolbar.bottom() - 30;
         position(reset, toolbar.x() + 10, buttonY, buttonWidth, 20);
@@ -338,6 +371,39 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         resolveFrame();
     }
 
+    private void openScaleSlider() {
+        if (minecraft == null) return;
+        minecraft.setScreen(ArcQuestTextConfigScreen.forScale(
+                this,
+                Component.translatable("gui.arc_quest.tracker_layout.scale_title"),
+                Component.translatable("gui.arc_quest.tracker_layout.scale_label"),
+                TrackerLayout.MIN_SCALE,
+                TrackerLayout.MAX_SCALE,
+                TrackerLayout.DEFAULT.scale(),
+                themeColor,
+                () -> draft.scale(),
+                this::changeScale,
+                () -> {}
+        ));
+    }
+
+    private int scaleButtonWidth(int toolbarWidth) {
+        return toolbarWidth >= 210 ? 78 : 54;
+    }
+
+    private Component scaleButtonMessage(int toolbarWidth) {
+        long pct = Math.round(draft.scale() * 100);
+        return toolbarWidth >= 210
+                ? Component.translatable("gui.arc_quest.tracker_layout.scale_button", pct)
+                : Component.translatable("gui.arc_quest.mod_config.scale_value", pct);
+    }
+
+    private Component visibilityButtonMessage() {
+        return Component.translatable(draftEnabled
+                ? "gui.arc_quest.tracker_layout.visibility.shown"
+                : "gui.arc_quest.tracker_layout.visibility.hidden");
+    }
+
     private void resolveFrame() {
         int contentHeight = frame == null ? 90 : frame.contentHeight();
         frame = TrackerLayout.resolve(width, height, guiScale(), contentHeight, draft, 0);
@@ -386,6 +452,7 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
 
     private final class EditorButton extends Button {
         private TrackerStyle representedStyle;
+        private java.util.function.BooleanSupplier selectedSupplier;
 
         private EditorButton(Component text, OnPress action) {
             this(text, action, text);
@@ -396,6 +463,11 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
             representedStyle = style;
         }
 
+        private EditorButton(Component text, OnPress action, java.util.function.BooleanSupplier selectedSupplier) {
+            this(text, action, text);
+            this.selectedSupplier = selectedSupplier;
+        }
+
         private EditorButton(Component text, OnPress action, Component narration) {
             super(0, 0, 20, 20, text, action, supplier -> narration.copy());
         }
@@ -404,7 +476,8 @@ public final class ArcQuestTrackerLayoutScreen extends Screen {
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             int accent = active ? themeColor : 0x6A7888;
             boolean hovered = active && isHoveredOrFocused();
-            boolean selected = representedStyle != null && draftStyle == representedStyle;
+            boolean selected = (representedStyle != null && draftStyle == representedStyle)
+                    || (selectedSupplier != null && selectedSupplier.getAsBoolean());
             if (HudDraw.isStyled()) {
                 HudStyleRenderer.labeledButton(graphics, font, getMessage(), getX(), getY(), getWidth(), getHeight(),
                         selected ? HudStyleRenderer.Action.PRIMARY : HudStyleRenderer.Action.SECONDARY, hovered, active, 1f, accent);

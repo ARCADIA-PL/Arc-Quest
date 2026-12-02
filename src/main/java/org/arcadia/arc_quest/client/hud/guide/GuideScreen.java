@@ -103,7 +103,9 @@ public final class GuideScreen extends Screen implements JeiQueryReturn {
         if (!initialized || replaced) {
             if (ClientGuideCache.INSTANCE.isUnlocked(guideId)) {
                 ClientGuideCache.INSTANCE.applyLocalProgress(guideId, currentPage);
-                ArcQuestNetwork.sendGuideProgress(new C2SUpdateGuideProgressPacket(guideId, currentPage));
+                if (Minecraft.getInstance().getConnection() != null) {
+                    ArcQuestNetwork.sendGuideProgress(new C2SUpdateGuideProgressPacket(guideId, currentPage));
+                }
             }
             reader.reset();
             refreshMediaBinding();

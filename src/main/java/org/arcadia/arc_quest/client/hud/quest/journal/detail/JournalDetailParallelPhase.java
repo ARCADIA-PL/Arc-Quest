@@ -1,6 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.journal.detail;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiScreenIngredients;
 import org.arcadia.arc_quest.client.hud.quest.icon.ObjectiveIconContext;
@@ -580,8 +581,8 @@ public class JournalDetailParallelPhase {
                     boolean isOffer = obj.getType() == ObjectiveType.OFFER && progress < req;
                     boolean canUpload = screen.getCurrentTab() == JournalTypes.Tab.ACTIVE && isOffer;
 
-                    if (HudDraw.isOre()) {
-                        OreUiRenderer.progress(g, (int) cx, cy - 2, (int) (cx + segW) - (int) cx, 6,
+                    if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+                        HudStyleRenderer.progress(g, (int) cx, cy - 2, (int) (cx + segW) - (int) cx, 6,
                                 pAnims[i], (fillColor >>> 24) / 255f, activeTheme);
                     } else {
                         HudDraw.fill(g, (int) cx, cy, (int) (cx + segW), cy + 2, emptyBgColor);

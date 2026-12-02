@@ -2,6 +2,8 @@ package org.arcadia.arc_quest.client.config;
 
 import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
+import org.arcadia.arc_quest.client.hud.style.api.HudStyleRegistry;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -12,7 +14,9 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.arcadia.arc_quest.client.hud.HudAnimUtil;
 import org.arcadia.arc_quest.client.hud.StyledTextUtil;
+import org.arcadia.arc_quest.client.hud.component.HudRect;
 import org.arcadia.arc_quest.client.hud.quest.journal.QuestJournalScreen;
+import org.arcadia.arc_quest.client.hud.quest.journal.component.JournalTabStrip;
 import org.arcadia.arc_quest.client.hud.quest.toast.QuestToastManager;
 import org.arcadia.arc_quest.config.ArcQuestConfig;
 import org.arcadia.arc_quest.config.ArcQuestLogConfig;
@@ -20,8 +24,6 @@ import org.arcadia.arc_quest.config.ArcQuestTextConfig;
 import org.arcadia.arc_quest.config.ArcQuestToastConfig;
 
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 /** Arc Quest 全部配置文件的统一客户端管理界面。 */
@@ -72,10 +74,13 @@ public final class ArcQuestModConfigScreen extends Screen {
         int panelBottom = panelBottom();
         int themeColor = themeColor();
         HudDraw.surface(graphics, panelX, panelY, panelRight, panelBottom, 0xF0141922, 1f, themeColor);
-        HudDraw.fill(graphics, panelX, panelY, panelRight, panelY + 2,
-                withAlpha(themeColor, 255));
-        HudDraw.fill(graphics, panelX, panelY + HEADER_HEIGHT, panelRight, panelY + HEADER_HEIGHT + 1, 0x803A4657);
-        HudDraw.fill(graphics, panelX, panelBottom - FOOTER_HEIGHT, panelRight, panelBottom - FOOTER_HEIGHT + 1, 0x803A4657);
+        if (!HudDraw.suppressLegacyChrome()) {
+            HudDraw.fill(graphics, panelX, panelY, panelRight, panelY + 2,
+                    withAlpha(themeColor, 255));
+        }
+        int dividerInset = HudDraw.suppressLegacyChrome() ? 4 : 0;
+        HudDraw.fill(graphics, panelX + dividerInset, panelY + HEADER_HEIGHT, panelRight - dividerInset, panelY + HEADER_HEIGHT + 1, 0x803A4657);
+        HudDraw.fill(graphics, panelX + dividerInset, panelBottom - FOOTER_HEIGHT, panelRight - dividerInset, panelBottom - FOOTER_HEIGHT + 1, 0x803A4657);
         HudDraw.drawString(graphics, font, title, panelX + 14, panelY + 13, 0xFFF4F8FF, false);
         HudDraw.drawString(graphics, font, Component.translatable(selectedTab.descriptionKey()),
                 panelX + 14, panelY + 29, 0xFF9AA6B2, false);
@@ -83,9 +88,24 @@ public final class ArcQuestModConfigScreen extends Screen {
         int tabWidth = tabWidth();
         for (int index = 0; index < TABS.size(); index++) {
             Tab tab = TABS.get(index);
-            renderButton(graphics, tabX(index), tabY(), tabWidth - 4, 20,
-                    Component.translatable(tab.titleKey()), mouseX, mouseY,
-                    themeColor, tab == selectedTab);
+            int tx = tabX(index), ty = tabY(), tw = tabWidth - 4, th = 20;
+            CustomHudStyle custom = HudDraw.customStyle();
+            if (custom != null) {
+                boolean active = tab == selectedTab;
+                boolean hovered = contains(mouseX, mouseY, tx, ty, tw, th);
+                HudRect bounds = new HudRect(tx, ty, tw, th);
+                JournalTabStrip.drawTabFace(graphics, bounds, active, hovered, 255, themeColor);
+                Component label = Component.translatable(tab.titleKey());
+                var visible = StyledTextUtil.fitSingleLine(font, label, Math.max(1, tw - 12));
+                boolean shadow = custom.tabTextShadow(active, hovered, themeColor);
+                graphics.drawString(font, visible, tx + (tw - font.width(visible)) / 2,
+                        JournalTabStrip.contentTop(bounds, font.lineHeight, shadow),
+                        custom.tabTextColor(active, hovered, 255, themeColor), shadow);
+            } else {
+                renderButton(graphics, tx, ty, tw, th,
+                        Component.translatable(tab.titleKey()), mouseX, mouseY,
+                        themeColor, tab == selectedTab);
+            }
         }
 
         int listLeft = listLeft();
@@ -98,7 +118,11 @@ public final class ArcQuestModConfigScreen extends Screen {
             int rowY = listTop + index * (ROW_HEIGHT + ROW_GAP) - scrollOffset;
             if (rowY + ROW_HEIGHT < listTop || rowY > listBottom) continue;
             Setting setting = settings.get(index);
-            if (HudDraw.isOre()) {
+            CustomHudStyle custom = HudDraw.customStyle();
+            boolean rowHovered = mouseX >= listLeft && mouseX <= listRight && mouseY >= rowY && mouseY <= rowY + ROW_HEIGHT;
+            if (custom != null && custom.configRow(graphics, listLeft, rowY, listRight - listLeft, ROW_HEIGHT, rowHovered, 1f, setting.accentColor())) {
+                // Drawn by custom style.
+            } else if (HudDraw.isOre()) {
                 HudDraw.surface(graphics, listLeft, rowY, listRight, rowY + ROW_HEIGHT, 0xAA202A36, 1f, setting.accentColor());
             } else {
                 HudDraw.fill(graphics, listLeft, rowY, listRight, rowY + ROW_HEIGHT, 0xAA202A36);
@@ -237,7 +261,7 @@ public final class ArcQuestModConfigScreen extends Screen {
     private int listLeft() { return panelX() + 14; }
     private int listRight() { return panelRight() - 18; }
     private int valueButtonX() { return listRight() - 76; }
-    private int valueButtonWidth(Setting setting) { return setting instanceof ArtStyleSetting ? 102 : 62; }
+    private int valueButtonWidth(Setting setting) { return setting instanceof ArtStyleSetting ? 116 : 62; }
     private int contentTop() { return panelY() + HEADER_HEIGHT + 8; }
     private int contentBottom() { return panelBottom() - FOOTER_HEIGHT - 8; }
     private int footerButtonWidth() { return Math.min(150, (panelWidth() - 36) / 2); }
@@ -250,7 +274,7 @@ public final class ArcQuestModConfigScreen extends Screen {
                 - visibleRows() * (ROW_HEIGHT + ROW_GAP));
     }
 
-    private int themeColor() {
+    int themeColor() {
         return parent instanceof QuestJournalScreen journal
                 ? journal.getThemeColor()
                 : 0x56C8FF;
@@ -299,10 +323,10 @@ public final class ArcQuestModConfigScreen extends Screen {
 
     private static List<Setting> textSettings() {
         return List.of(
-                scale("gui.arc_quest.text_config.dialogue", ArcQuestTextConfig.DIALOGUE_SCALE),
-                scale("gui.arc_quest.text_config.journal", ArcQuestTextConfig.JOURNAL_SCALE),
-                scale("gui.arc_quest.text_config.guide", ArcQuestTextConfig.GUIDE_SCALE),
-                scale("gui.arc_quest.text_config.shop", ArcQuestTextConfig.SHOP_SCALE)
+                scale("gui.arc_quest.text_config.dialogue", ArcQuestTextTarget.DIALOGUE, ArcQuestTextConfig.DIALOGUE_SCALE),
+                scale("gui.arc_quest.text_config.journal", ArcQuestTextTarget.JOURNAL, ArcQuestTextConfig.JOURNAL_SCALE),
+                scale("gui.arc_quest.text_config.guide", ArcQuestTextTarget.GUIDE, ArcQuestTextConfig.GUIDE_SCALE),
+                scale("gui.arc_quest.text_config.shop", ArcQuestTextTarget.SHOP, ArcQuestTextConfig.SHOP_SCALE)
         );
     }
 
@@ -332,8 +356,8 @@ public final class ArcQuestModConfigScreen extends Screen {
         return new BooleanSetting(prefix, prefix + ".description", value, 0xB48CFF);
     }
 
-    private static Setting scale(String titleKey, ModConfigSpec.DoubleValue value) {
-        return new DoubleSetting(titleKey, titleKey + ".description", value, value::get, value::set, 0xFFCC66);
+    private static Setting scale(String titleKey, ArcQuestTextTarget target, ModConfigSpec.DoubleValue value) {
+        return new TextScaleSetting(titleKey, titleKey + ".description", target, value, 0xFFCC66);
     }
 
     private interface Setting {
@@ -352,10 +376,10 @@ public final class ArcQuestModConfigScreen extends Screen {
     private static final class ArtStyleSetting implements Setting {
         @Override public Component title() { return Component.translatable("gui.arc_quest.mod_config.general.hud_style"); }
         @Override public Component description() { return Component.translatable("gui.arc_quest.mod_config.general.hud_style.description"); }
-        @Override public Component valueText() { return Component.translatable(ArcQuestConfig.hudArtStyle().translationKey()); }
+        @Override public Component valueText() { return HudStyleRegistry.activeDisplayName(); }
         @Override public int accentColor() { return 0x56C8FF; }
-        @Override public void toggle() { ArcQuestConfig.HUD_ART_STYLE.set(ArcQuestConfig.hudArtStyle().next()); }
-        @Override public void reset() { ArcQuestConfig.HUD_ART_STYLE.set(ArcQuestConfig.HUD_ART_STYLE.getDefault()); }
+        @Override public void toggle() { HudStyleRegistry.cycleActiveStyle(); }
+        @Override public void reset() { HudStyleRegistry.resetActiveStyle(); }
     }
 
     /** An action row belongs in the scrollable list, not the crowded footer. */
@@ -394,34 +418,33 @@ public final class ArcQuestModConfigScreen extends Screen {
         @Override public void reset() { value.set(value.getDefault()); }
     }
 
-    private static final class DoubleSetting implements Setting {
+    private static final class TextScaleSetting implements Setting {
         private final String titleKey;
         private final String descriptionKey;
+        private final ArcQuestTextTarget target;
         private final ModConfigSpec.DoubleValue value;
-        private final DoubleSupplier getter;
-        private final Consumer<Double> setter;
         private final int accentColor;
 
-        private DoubleSetting(String titleKey, String descriptionKey, ModConfigSpec.DoubleValue value,
-                              DoubleSupplier getter, Consumer<Double> setter, int accentColor) {
+        private TextScaleSetting(String titleKey, String descriptionKey, ArcQuestTextTarget target,
+                                 ModConfigSpec.DoubleValue value, int accentColor) {
             this.titleKey = titleKey;
             this.descriptionKey = descriptionKey;
+            this.target = target;
             this.value = value;
-            this.getter = getter;
-            this.setter = setter;
             this.accentColor = accentColor;
         }
 
         @Override public Component title() { return Component.translatable(titleKey); }
         @Override public Component description() { return Component.translatable(descriptionKey); }
-        @Override public Component valueText() { return Component.translatable("gui.arc_quest.mod_config.scale_value", Math.round(getter.getAsDouble() * 100)); }
+        @Override public Component valueText() { return Component.translatable("gui.arc_quest.mod_config.scale_value", Math.round(value.get() * 100)); }
         @Override public int accentColor() { return accentColor; }
-        @Override public void toggle() {
-            double next = getter.getAsDouble() + 0.05;
-            if (next > ArcQuestTextConfig.MAX_SCALE + 0.001) next = ArcQuestTextConfig.MIN_SCALE;
-            setter.accept(next);
+        @Override public void toggle() { }
+        @Override public void reset() { value.set(value.getDefault()); }
+        @Override public void activate(ArcQuestModConfigScreen screen) {
+            if (screen.minecraft != null) {
+                screen.minecraft.setScreen(new ArcQuestTextConfigScreen(screen, target));
+            }
         }
-        @Override public void reset() { setter.accept(value.getDefault()); }
     }
 
     private static final class Tab {

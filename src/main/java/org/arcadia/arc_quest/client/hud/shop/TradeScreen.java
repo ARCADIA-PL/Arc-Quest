@@ -1,6 +1,7 @@
 package org.arcadia.arc_quest.client.hud.shop;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.HudSurfaceTone;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.arcadia.arc_quest.client.hud.HudAnimUtil;
@@ -131,8 +132,13 @@ public class TradeScreen extends AbstractTradeScreen {
             g.pose().translate(width / 2f, py + 16, 0);
             g.pose().scale(titleScale, titleScale, 1f);
             g.pose().translate(-width / 2f, -(py + 16), 0);
-            drawCenteredScaledString(g, shop.getDisplayName().getString(), width / 2, py,
-                    HudAnimUtil.withAlpha(shop.getThemeColor(), (int) (255 * effectiveAlpha)));
+            HudDraw.pushSurfaceTone(HudSurfaceTone.DARK);
+            try {
+                drawCenteredScaledString(g, shop.getDisplayName().getString(), width / 2, py,
+                        HudAnimUtil.withAlpha(shop.getThemeColor(), (int) (255 * effectiveAlpha)));
+            } finally {
+                HudDraw.popSurfaceTone();
+            }
             g.pose().popPose();
         }
 

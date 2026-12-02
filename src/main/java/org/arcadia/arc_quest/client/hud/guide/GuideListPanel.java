@@ -172,8 +172,10 @@ public class GuideListPanel {
             else HudDraw.fill(graphics, x + 2, highlightY, x + width - 8,
                     highlightY + Math.max(1, (int) selectedHeight - 2),
                     HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x22 * effectiveAlpha)));
-            HudRenderUtil.drawCyberneticEdge(graphics, x + 2, highlightY,
-                    Math.max(1, (int) selectedHeight - 2), theme, (int) (0xFF * effectiveAlpha));
+            if (!HudDraw.suppressLegacyChrome()) {
+                HudRenderUtil.drawCyberneticEdge(graphics, x + 2, highlightY,
+                        Math.max(1, (int) selectedHeight - 2), theme, (int) (0xFF * effectiveAlpha));
+            }
         }
 
         boolean ore = HudDraw.isOre();
@@ -272,9 +274,14 @@ public class GuideListPanel {
         float rowAlpha = effectiveAlpha * expansion;
         boolean ore = HudDraw.isOre();
         if (!ore && !selected && hover > 0.01f) {
-            HudDraw.fill(graphics, x + 2, y, x + width - 8, y + Math.max(1, (int) rowHeight - 2),
-                    HudAnimUtil.withAlpha(HudDraw.isStyled() ? row.guide().getCategory().getThemeColor() : 0xFFFFFF,
-                            (int) (hover * (HudDraw.isStyled() ? 0x38 : 0x15) * rowAlpha)));
+            int rowTheme = row.guide().getCategory().getThemeColor();
+            int rowH = Math.max(1, (int) rowHeight - 2);
+            var custom = HudDraw.customStyle();
+            if (custom == null || !custom.listRowHover(graphics, x + 2, y, width - 10, rowH, hover, rowAlpha, rowTheme)) {
+                HudDraw.fill(graphics, x + 2, y, x + width - 8, y + rowH,
+                        HudAnimUtil.withAlpha(HudDraw.isStyled() ? rowTheme : 0xFFFFFF,
+                                (int) (hover * (HudDraw.isStyled() ? 0x38 : 0x15) * rowAlpha)));
+            }
         }
         if (rowAlpha <= 0.03f) return;
 
@@ -296,14 +303,15 @@ public class GuideListPanel {
         int maxTitleWidth = x + width - 22 - titleX;
         var displayTitle = StyledTextUtil.fitSingleLine(screen.getFont(), guide.getTitle(), maxTitleWidth);
         int lineHeight = screen.getFont().lineHeight;
-        float summaryScale = .72f;
+        boolean custom = HudDraw.isCustomStyled();
+        float summaryScale = custom ? .64f : .72f;
         boolean hasSummary = !guide.getSummary().getString().isBlank()
                 && (!ore || faceHeight >= lineHeight * (1f + summaryScale));
         var displaySummary = StyledTextUtil.fitSingleLine(
-                screen.getFont(), guide.getSummary(), (int) (maxTitleWidth / 0.72f));
+                screen.getFont(), guide.getSummary(), (int) (maxTitleWidth / summaryScale));
         float titleY = ore ? y + faceTop + (float) Math.floor((faceHeight - lineHeight
                 - (hasSummary ? lineHeight * summaryScale : 0)) / 2f)
-                : hasSummary ? y + 2f : y + (rowHeight - lineHeight) / 2f - .5f;
+                : hasSummary ? (custom ? y + 3f : y + 2f) : y + (rowHeight - lineHeight) / 2f - .5f;
         int iconY = y + faceTop + Math.max(0, (faceHeight - 16) / 2);
 
         if (hasIcon && screen.shouldRenderOpaqueItems()) {
@@ -314,7 +322,7 @@ public class GuideListPanel {
         HudDraw.drawString(graphics, screen.getFont(), displayTitle, titleX, (int) titleY, nameColor, false);
         if (hasSummary) {
             graphics.pose().pushPose();
-            graphics.pose().translate(titleX, ore ? titleY + lineHeight : y + 13f, 0);
+            graphics.pose().translate(titleX, ore ? titleY + lineHeight : (custom ? y + 12.5f : y + 13f), 0);
             graphics.pose().scale(summaryScale, summaryScale, 1f);
             HudDraw.drawString(graphics, screen.getFont(), displaySummary, 0, 0,
                     HudAnimUtil.withAlpha(ore ? 0xBBBBBB : 0x89939E, (int) (235 * rowAlpha)), false);

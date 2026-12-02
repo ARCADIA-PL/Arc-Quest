@@ -1,7 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.history;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
-import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiScreenIngredients;
 
 
@@ -317,8 +317,8 @@ public final class CollectionHistoryPanel {
                     HudDraw.fill(g, cx, cy, cx + cardW, cy + cardH, cardBg);
                     drawFastFrame(g, cx, cy, cardW, cardH, 1, HudAnimUtil.withAlpha(borderColor, borderA));
 
-                    if (HudDraw.isOre()) {
-                        OreUiRenderer.progress(g, cx + 2, cy + cardH - 7, cardW - 4, 5,
+                    if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+                        HudStyleRenderer.progress(g, cx + 2, cy + cardH - 7, cardW - 4, 5,
                                 (float) entry.count / Math.max(1, entry.target), alpha / 255f, entry.completed ? 0x66FF88 : themeColor);
                     } else {
                         // 进度条背景

@@ -1,7 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.tracker;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
-import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -206,8 +206,8 @@ public class TrackerObjectiveWidget {
             }
 
             RenderSystem.enableBlend();
-            if (HudDraw.isOre()) {
-                OreUiRenderer.progress(g, rowX, textY, barW, TrackerConstants.PROGRESS_BAR_H + 1, displayRatio, objAlpha, fgC);
+            if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+                HudStyleRenderer.progress(g, rowX, textY, barW, TrackerConstants.PROGRESS_BAR_H + (HudDraw.isCustomStyled() ? 2 : 1), displayRatio, objAlpha, fgC);
             } else {
                 HudDraw.fill(g, rowX, textY, rowX + barW, textY + TrackerConstants.PROGRESS_BAR_H, bgC);
                 if (fillW > 0) {

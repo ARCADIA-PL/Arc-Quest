@@ -1,7 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.tracker;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
-import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
@@ -221,13 +221,18 @@ final class TrackerStyleRenderer {
                 TrackerStyle style, QuestRuntimeData runtime, int theme, float alpha,
                 float wipeAlpha, float wipeDrift) {
         int backgroundAlpha = (int) ((style == TrackerStyle.FOCUS ? 42 : 135) * alpha);
-        HudDraw.glassSurface(graphics, 0, 0, panelWidth, panelHeight, color(style == TrackerStyle.FOCUS ? 0x080D14 : 0x101923, backgroundAlpha), alpha, theme);
-        if (style == TrackerStyle.FOCUS) {
-            HudDraw.fill(graphics, 0, 0, 1, panelHeight, color(theme, (int) (210 * alpha)));
-            HudDraw.fill(graphics, 1, 0, panelWidth, 1, color(theme, (int) (75 * alpha)));
+        if (HudDraw.suppressLegacyChrome()) {
+            HudStyleRenderer.glassAccentPanel(graphics, 0, 0, panelWidth, panelHeight,
+                    color(style == TrackerStyle.FOCUS ? 0x080D14 : 0x101923, backgroundAlpha), alpha, theme);
         } else {
-            HudDraw.fill(graphics, 0, 0, panelWidth, 3, color(theme, (int) (240 * alpha)));
-            HudDraw.fill(graphics, 0, panelHeight - 1, panelWidth, panelHeight, color(0xFFFFFF, (int) (38 * alpha)));
+            HudDraw.glassSurface(graphics, 0, 0, panelWidth, panelHeight, color(style == TrackerStyle.FOCUS ? 0x080D14 : 0x101923, backgroundAlpha), alpha, theme);
+            if (style == TrackerStyle.FOCUS) {
+                HudDraw.fill(graphics, 0, 0, 1, panelHeight, color(theme, (int) (210 * alpha)));
+                HudDraw.fill(graphics, 1, 0, panelWidth, 1, color(theme, (int) (75 * alpha)));
+            } else {
+                HudDraw.fill(graphics, 0, 0, panelWidth, 3, color(theme, (int) (240 * alpha)));
+                HudDraw.fill(graphics, 0, panelHeight - 1, panelWidth, panelHeight, color(0xFFFFFF, (int) (38 * alpha)));
+            }
         }
         float combined = alpha * wipeAlpha;
         int textAlpha = (int) (255 * combined);
@@ -340,8 +345,8 @@ final class TrackerStyleRenderer {
 
     private static void bar(GuiGraphics graphics, int x, int y, int width, int height,
                             double progress, int theme, float alpha) {
-        if (HudDraw.isOre()) {
-            OreUiRenderer.progress(graphics, x, y - 1, width, Math.max(4, height), (float) progress, alpha, theme);
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+            HudStyleRenderer.progress(graphics, x, y - 1, width, Math.max(HudDraw.isCustomStyled() ? 5 : 4, height), (float) progress, alpha, theme);
             return;
         }
         HudDraw.fill(graphics, x, y, x + width, y + height, color(0xFFFFFF, (int) (35 * alpha)));

@@ -1,7 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.ponder;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
-import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiScreenIngredients;
 import org.arcadia.arc_quest.util.log.ArcQuestLog;
 
@@ -330,8 +330,8 @@ public final class QuestIntelPanel {
         int barY = PANEL_H - 12, barX = PROG_PAD, barW = PANEL_W - PROG_PAD * 2;
         float progress = scene.getTotalTime() > 0 ? (float) scene.getCurrentTime() / scene.getTotalTime() : 0f;
 
-        if (HudDraw.isOre()) {
-            OreUiRenderer.progress(g, barX, barY - 2, barW, 5, progress, alpha / 255f, themeColor);
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+            HudStyleRenderer.progress(g, barX, barY - 2, barW, 5, progress, alpha / 255f, themeColor);
         } else {
             HudDraw.fill(g, barX, barY, barX + barW, barY + 1, HudAnimUtil.withAlpha(0x334455, (int) (alpha * 0.4f)));
             int curW = (int) (barW * progress);

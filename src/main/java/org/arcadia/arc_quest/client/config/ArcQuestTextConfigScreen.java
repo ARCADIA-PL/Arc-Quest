@@ -16,6 +16,9 @@ import org.arcadia.arc_quest.client.hud.quest.journal.QuestJournalScreen;
 import org.arcadia.arc_quest.config.ArcQuestTextConfig;
 import org.lwjgl.opengl.GL11;
 
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
+
 public final class ArcQuestTextConfigScreen extends Screen {
     private static final int PANEL_WIDTH = 380;
     private static final int PANEL_HEIGHT = 164;
@@ -26,15 +29,51 @@ public final class ArcQuestTextConfigScreen extends Screen {
     private static final int ACTION_HEIGHT = 21;
 
     private final Screen parent;
-    private final ArcQuestTextTarget target;
+    private final Component label;
+    private final double minScale;
+    private final double maxScale;
+    private final double defaultScale;
+    private final int accentOverride;
+    private final DoubleConsumer scaleSetter;
+    private final Runnable onCommit;
     private int percent;
     private boolean draggingSlider;
 
     public ArcQuestTextConfigScreen(Screen parent, ArcQuestTextTarget target) {
-        super(Component.translatable("gui.arc_quest.text_config.title"));
+        this(parent,
+                Component.translatable("gui.arc_quest.text_config.title"),
+                Component.translatable(labelKey(target)),
+                ArcQuestTextConfig.MIN_SCALE,
+                ArcQuestTextConfig.MAX_SCALE,
+                defaultScale(target),
+                -1,
+                scale(target),
+                value -> setScale(target, value),
+                ArcQuestTextConfig::save);
+    }
+
+    public static ArcQuestTextConfigScreen forScale(Screen parent, Component title, Component label,
+                                                    double minScale, double maxScale, double defaultScale,
+                                                    int accentColor, DoubleSupplier getter,
+                                                    DoubleConsumer setter, Runnable onCommit) {
+        return new ArcQuestTextConfigScreen(parent, title, label, minScale, maxScale, defaultScale,
+                accentColor & 0xFFFFFF, getter.getAsDouble(), setter, onCommit);
+    }
+
+    private ArcQuestTextConfigScreen(Screen parent, Component title, Component label,
+                                     double minScale, double maxScale, double defaultScale,
+                                     int accentOverride, double initialScale,
+                                     DoubleConsumer scaleSetter, Runnable onCommit) {
+        super(title);
         this.parent = parent;
-        this.target = target;
-        this.percent = toPercent(scale());
+        this.label = label;
+        this.minScale = minScale;
+        this.maxScale = maxScale;
+        this.defaultScale = defaultScale;
+        this.accentOverride = accentOverride;
+        this.scaleSetter = scaleSetter;
+        this.onCommit = onCommit == null ? () -> {} : onCommit;
+        this.percent = Mth.clamp(toPercent(initialScale), minPercent(), maxPercent());
     }
 
     @Override
@@ -45,13 +84,22 @@ public final class ArcQuestTextConfigScreen extends Screen {
         int panelX = panelX();
         int panelY = panelY();
         int panelWidth = panelWidth();
-        HudAnimUtil.drawFrame(graphics, panelX, panelY, panelWidth, PANEL_HEIGHT,
-                0xEB101720, withAlpha(accent, 210));
-        HudDraw.fill(graphics, panelX, panelY, panelX + panelWidth, panelY + 3,
-                withAlpha(accent, 235));
+        if (HudDraw.isStyled()) {
+            HudDraw.surface(graphics, panelX, panelY, panelX + panelWidth, panelY + PANEL_HEIGHT,
+                    0xEB101720, 1f, accent);
+            if (!HudDraw.suppressLegacyChrome()) {
+                HudDraw.fill(graphics, panelX, panelY, panelX + panelWidth, panelY + 3,
+                        withAlpha(accent, 235));
+            }
+        } else {
+            HudAnimUtil.drawFrame(graphics, panelX, panelY, panelWidth, PANEL_HEIGHT,
+                    0xEB101720, withAlpha(accent, 210));
+            HudDraw.fill(graphics, panelX, panelY, panelX + panelWidth, panelY + 3,
+                    withAlpha(accent, 235));
+        }
 
         HudDraw.drawCenteredString(graphics, font, title, width / 2, panelY + 14, 0xFFFFFFFF);
-        HudDraw.drawString(graphics, font, Component.translatable(labelKey()),
+        HudDraw.drawString(graphics, font, label,
                 panelX + 22, panelY + 42, 0xFFE7EEF7, false);
         Component value = Component.translatable(
                 "gui.arc_quest.mod_config.scale_value", percent);
@@ -98,16 +146,25 @@ public final class ArcQuestTextConfigScreen extends Screen {
         int thumbCenter = sliderThumbCenter();
         boolean hovered = sliderContains(mouseX, mouseY);
 
-        HudAnimUtil.drawFrame(graphics, left, y, right - left, SLIDER_HEIGHT,
-                0xC018202B, withAlpha(accent, hovered || draggingSlider ? 220 : 120));
-        HudDraw.fill(graphics, left, y, thumbCenter, y + SLIDER_HEIGHT,
-                withAlpha(accent, 205));
-        HudDraw.fill(graphics, thumbCenter - THUMB_WIDTH / 2, y - (THUMB_HEIGHT - SLIDER_HEIGHT) / 2,
-                thumbCenter + (THUMB_WIDTH + 1) / 2,
-                y + SLIDER_HEIGHT + (THUMB_HEIGHT - SLIDER_HEIGHT) / 2,
-                hovered || draggingSlider ? 0xFFFFFFFF : withAlpha(accent, 255));
-        HudDraw.fill(graphics, thumbCenter - 1, y - 3, thumbCenter + 1,
-                y + SLIDER_HEIGHT + 3, 0xFF101720);
+        if (HudDraw.isStyled()) {
+            float fraction = (percent - minPercent()) / (float) Math.max(1, maxPercent() - minPercent());
+            HudStyleRenderer.progress(graphics, left, y, right - left, SLIDER_HEIGHT, fraction, 1f, accent);
+            int thumbLeft = thumbCenter - THUMB_WIDTH / 2;
+            int thumbTop = y - (THUMB_HEIGHT - SLIDER_HEIGHT) / 2;
+            HudStyleRenderer.button(graphics, thumbLeft, thumbTop, THUMB_WIDTH, THUMB_HEIGHT,
+                    HudStyleRenderer.Action.PRIMARY, hovered || draggingSlider, true, 1f, accent);
+        } else {
+            HudAnimUtil.drawFrame(graphics, left, y, right - left, SLIDER_HEIGHT,
+                    0xC018202B, withAlpha(accent, hovered || draggingSlider ? 220 : 120));
+            HudDraw.fill(graphics, left, y, thumbCenter, y + SLIDER_HEIGHT,
+                    withAlpha(accent, 205));
+            HudDraw.fill(graphics, thumbCenter - THUMB_WIDTH / 2, y - (THUMB_HEIGHT - SLIDER_HEIGHT) / 2,
+                    thumbCenter + (THUMB_WIDTH + 1) / 2,
+                    y + SLIDER_HEIGHT + (THUMB_HEIGHT - SLIDER_HEIGHT) / 2,
+                    hovered || draggingSlider ? 0xFFFFFFFF : withAlpha(accent, 255));
+            HudDraw.fill(graphics, thumbCenter - 1, y - 3, thumbCenter + 1,
+                    y + SLIDER_HEIGHT + 3, 0xFF101720);
+        }
 
         HudDraw.drawString(graphics, font, minPercent() + "%", left, y + 17,
                 0xFF8794A3, false);
@@ -170,7 +227,7 @@ public final class ArcQuestTextConfigScreen extends Screen {
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (draggingSlider && button == 0) {
             draggingSlider = false;
-            ArcQuestTextConfig.save();
+            onCommit.run();
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -180,7 +237,7 @@ public final class ArcQuestTextConfigScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (sliderContains(mouseX, mouseY) && scrollY != 0) {
             setPercent(percent + (scrollY > 0 ? 5 : -5));
-            ArcQuestTextConfig.save();
+            onCommit.run();
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -196,15 +253,15 @@ public final class ArcQuestTextConfigScreen extends Screen {
         int clamped = Mth.clamp(value, minPercent(), maxPercent());
         if (percent == clamped) return;
         percent = clamped;
-        setScale(percent / 100.0);
+        scaleSetter.accept(percent / 100.0);
     }
 
     private void restoreDefault() {
-        setPercent(toPercent(defaultScale()));
-        ArcQuestTextConfig.save();
+        setPercent(toPercent(defaultScale));
+        onCommit.run();
     }
 
-    private double scale() {
+    private static double scale(ArcQuestTextTarget target) {
         return switch (target) {
             case DIALOGUE -> ArcQuestTextConfig.dialogueScale();
             case JOURNAL -> ArcQuestTextConfig.journalScale();
@@ -213,7 +270,7 @@ public final class ArcQuestTextConfigScreen extends Screen {
         };
     }
 
-    private double defaultScale() {
+    private static double defaultScale(ArcQuestTextTarget target) {
         return switch (target) {
             case DIALOGUE -> ArcQuestTextConfig.DIALOGUE_SCALE.getDefault();
             case JOURNAL -> ArcQuestTextConfig.JOURNAL_SCALE.getDefault();
@@ -222,7 +279,7 @@ public final class ArcQuestTextConfigScreen extends Screen {
         };
     }
 
-    private void setScale(double value) {
+    private static void setScale(ArcQuestTextTarget target, double value) {
         switch (target) {
             case DIALOGUE -> ArcQuestTextConfig.DIALOGUE_SCALE.set(value);
             case JOURNAL -> ArcQuestTextConfig.JOURNAL_SCALE.set(value);
@@ -231,7 +288,7 @@ public final class ArcQuestTextConfigScreen extends Screen {
         }
     }
 
-    private String labelKey() {
+    private static String labelKey(ArcQuestTextTarget target) {
         return switch (target) {
             case DIALOGUE -> "gui.arc_quest.text_config.dialogue";
             case JOURNAL -> "gui.arc_quest.text_config.journal";
@@ -241,6 +298,8 @@ public final class ArcQuestTextConfigScreen extends Screen {
     }
 
     private int accentColor() {
+        if (accentOverride >= 0) return accentOverride;
+        if (parent instanceof ArcQuestModConfigScreen config) return config.themeColor();
         return parent instanceof QuestJournalScreen journal
                 ? journal.getThemeColor()
                 : 0x56C8FF;
@@ -299,11 +358,11 @@ public final class ArcQuestTextConfigScreen extends Screen {
     }
 
     private int minPercent() {
-        return toPercent(ArcQuestTextConfig.MIN_SCALE);
+        return toPercent(minScale);
     }
 
     private int maxPercent() {
-        return toPercent(ArcQuestTextConfig.MAX_SCALE);
+        return toPercent(maxScale);
     }
 
     private static int toPercent(double value) {
@@ -328,7 +387,7 @@ public final class ArcQuestTextConfigScreen extends Screen {
     }
 
     private void closeToParent() {
-        ArcQuestTextConfig.save();
+        onCommit.run();
         if (minecraft != null) minecraft.setScreen(parent);
     }
 

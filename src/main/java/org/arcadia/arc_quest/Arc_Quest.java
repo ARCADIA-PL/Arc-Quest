@@ -30,6 +30,7 @@ import org.arcadia.arc_quest.client.hud.dialogue.DialogueHistoryPanel;
 import org.arcadia.arc_quest.client.hud.guide.GuidePopupOverlay;
 import org.arcadia.arc_quest.client.hud.quest.icon.ObjectiveIconRegistry;
 import org.arcadia.arc_quest.client.hud.quest.icon.ObjectiveIconsClient;
+import org.arcadia.arc_quest.client.hud.style.api.HudStyleRegistry;
 import org.arcadia.arc_quest.client.hud.quest.toast.QuestNotificationOverlay;
 import org.arcadia.arc_quest.client.hud.quest.toast.QuestToastManager;
 import org.arcadia.arc_quest.client.hud.quest.tracker.QuestTrackerPanel;
@@ -157,6 +158,7 @@ public class Arc_Quest {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(ObjectiveIconRegistry::initialize);
+            event.enqueueWork(HudStyleRegistry::initialize);
             GuiSoundManager.initDefaults();
             PonderIndex.addPlugin(new QuestPonderPlugin());
             ArcQuestLog.info(ArcQuestLog.Category.CORE, "Client setup complete.");

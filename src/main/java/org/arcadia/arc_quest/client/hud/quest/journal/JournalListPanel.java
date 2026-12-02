@@ -219,9 +219,11 @@ public class JournalListPanel {
             else HudDraw.fill(graphics, x + 2, highlightY, x + width - 8,
                     highlightY + Math.max(1, (int) selectedHeight - 2),
                     HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x44 * effectiveAlpha)));
-            HudRenderUtil.drawCyberneticEdge(graphics, x + 2, highlightY,
-                    Math.max(1, (int) selectedHeight - 2), entryTheme,
-                    (int) (0xFF * effectiveAlpha));
+            if (!HudDraw.suppressLegacyChrome()) {
+                HudRenderUtil.drawCyberneticEdge(graphics, x + 2, highlightY,
+                        Math.max(1, (int) selectedHeight - 2), entryTheme,
+                        (int) (0xFF * effectiveAlpha));
+            }
         }
 
         if (ore) renderOreTaskPanels(graphics, x, y, width, listHeight, effectiveAlpha, theme,
@@ -251,10 +253,15 @@ public class JournalListPanel {
                 boolean selected = rowIndex == selectedRowIndex;
                 if (!ore && !selected && hover > .01f) {
                     int rowTheme = questTheme(questRow, theme);
-                    HudDraw.fill(graphics, x + 2, entryY, x + width - 8,
-                            entryY + Math.max(1, (int) rowHeight - 2),
-                            HudAnimUtil.withAlpha(HudDraw.isStyled() ? rowTheme : 0xFFFFFF,
-                                    (int) (hover * (HudDraw.isStyled() ? 0x38 : 0x22) * effectiveAlpha * getExpansion(questRow))));
+                    var custom = HudDraw.customStyle();
+                    int rowH = Math.max(1, (int) rowHeight - 2);
+                    if (custom == null || !custom.listRowHover(graphics, x + 2, entryY, width - 10, rowH,
+                            hover, effectiveAlpha * getExpansion(questRow), rowTheme)) {
+                        HudDraw.fill(graphics, x + 2, entryY, x + width - 8,
+                                entryY + rowH,
+                                HudAnimUtil.withAlpha(HudDraw.isStyled() ? rowTheme : 0xFFFFFF,
+                                        (int) (hover * (HudDraw.isStyled() ? 0x38 : 0x22) * effectiveAlpha * getExpansion(questRow))));
+                    }
                 }
                 renderQuestRow(graphics, questRow, selected, x, entryY, width, rowHeight, hover, effectiveAlpha);
             }

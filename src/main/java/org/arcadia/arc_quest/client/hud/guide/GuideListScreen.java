@@ -2,6 +2,7 @@ package org.arcadia.arc_quest.client.hud.guide;
 
 import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.HudSurfaceTone;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiScreenIngredients;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiScreenSuspension;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiQueryReturn;
@@ -327,8 +328,13 @@ public final class GuideListScreen extends Screen implements JeiQueryReturn {
             float titleScale = 0.95f + 0.05f * easeProgress;
             g.pose().scale(titleScale, titleScale, 1f);
             g.pose().translate(-sw / 2f, -titleY, 0);
-            HudDraw.drawCenteredString(g, font, title, sw / 2, titleY,
-                    HudAnimUtil.withAlpha(0xFFFFFF, safeAlpha));
+            HudDraw.pushSurfaceTone(HudSurfaceTone.DARK);
+            try {
+                HudDraw.drawCenteredString(g, font, title, sw / 2, titleY,
+                        HudAnimUtil.withAlpha(0xFFFFFF, safeAlpha));
+            } finally {
+                HudDraw.popSurfaceTone();
+            }
             g.pose().popPose();
         }
 

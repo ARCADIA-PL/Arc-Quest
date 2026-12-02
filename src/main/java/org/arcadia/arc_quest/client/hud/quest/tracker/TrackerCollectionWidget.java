@@ -1,7 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.tracker;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
-import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 
 
 import org.arcadia.arc_quest.client.hud.HudText;
@@ -77,8 +77,8 @@ public final class TrackerCollectionWidget {
 
         // Entry 进度条
         float entryRatio = Math.min(1f, (float) count / target);
-        if (HudDraw.isOre()) {
-            OreUiRenderer.progress(g, x, y, barW, 4, entryRatio, a / 255f, currentThemeColor);
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+            HudStyleRenderer.progress(g, x, y, barW, HudDraw.isCustomStyled() ? 5 : 4, entryRatio, a / 255f, currentThemeColor);
         } else {
             HudDraw.fill(g, x, y, x + barW, y + 2, HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x33 * (a / 255f))));
             if (entryRatio > 0) {
@@ -100,8 +100,8 @@ public final class TrackerCollectionWidget {
 
         // Global 进度条
         float globalRatio = Math.min(1f, (float) completed / total);
-        if (HudDraw.isOre()) {
-            OreUiRenderer.progress(g, x, y, barW, 4, globalRatio, a / 255f, currentThemeColor);
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+            HudStyleRenderer.progress(g, x, y, barW, HudDraw.isCustomStyled() ? 5 : 4, globalRatio, a / 255f, currentThemeColor);
         } else {
             HudDraw.fill(g, x, y, x + barW, y + 2, HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x33 * (a / 255f))));
             if (globalRatio > 0) {

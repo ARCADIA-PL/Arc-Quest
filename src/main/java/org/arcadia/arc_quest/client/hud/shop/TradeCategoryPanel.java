@@ -54,7 +54,9 @@ public class TradeCategoryPanel {
                 + (int) (selectedCatSlide * TradeCategoryListLayout.ROW_STRIDE - scrollOffset);
 
         g.enableScissor(lx, ly, lx + lw, ly + lh);
-        HudDraw.fill(g, lx + 4, hlY, lx + 7, hlY + 28, HudAnimUtil.withAlpha(selectedCategoryIndex == 0 ? screen.getShop().getThemeColor() : (screen.getShop().getCategories().isEmpty() ? screen.getShop().getThemeColor() : screen.getShop().getCategories().get(Math.max(0, selectedCategoryIndex - 1)).getThemeColor()), (int) (255 * alpha)));
+        if (!HudDraw.suppressLegacyChrome()) {
+            HudDraw.fill(g, lx + 4, hlY, lx + 7, hlY + 28, HudAnimUtil.withAlpha(selectedCategoryIndex == 0 ? screen.getShop().getThemeColor() : (screen.getShop().getCategories().isEmpty() ? screen.getShop().getThemeColor() : screen.getShop().getCategories().get(Math.max(0, selectedCategoryIndex - 1)).getThemeColor()), (int) (255 * alpha)));
+        }
 
         int cy = ly + TradeCategoryListLayout.TOP_PADDING - (int) scrollOffset;
         drawCatRow(g, lx, cy, lw, ly, lh, Component.translatable("arc_quest.trade.category.all").getString(), selectedCategoryIndex == 0, 0, mx, my, dt, alpha, isClosing, fastClose);

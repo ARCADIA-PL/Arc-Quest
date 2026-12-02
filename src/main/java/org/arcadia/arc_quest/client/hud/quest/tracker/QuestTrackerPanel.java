@@ -1,6 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.tracker;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -423,10 +424,15 @@ public class QuestTrackerPanel implements LayeredDraw.Layer {
                     HudDraw.drawString(graphics, font, line, textX, textY, 0xFFDDDDDD, false);
                     textY += font.lineHeight;
                 }
-                HudDraw.fill(graphics, textX, textY + 1, textX + contentWidth,
-                        textY + 1 + TrackerConstants.PROGRESS_BAR_H, 0x44FFFFFF);
-                if (i == 0) HudDraw.fill(graphics, textX, textY + 1, textX + contentWidth * 3 / 8,
-                        textY + 1 + TrackerConstants.PROGRESS_BAR_H, TrackerConstants.COLOR_ACCENT_DEFAULT);
+                if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+                    HudStyleRenderer.progress(graphics, textX, textY, contentWidth,
+                            HudDraw.isCustomStyled() ? 5 : 4, i == 0 ? 3f / 8f : 0f, 1f, TrackerConstants.COLOR_ACCENT_DEFAULT);
+                } else {
+                    HudDraw.fill(graphics, textX, textY + 1, textX + contentWidth,
+                            textY + 1 + TrackerConstants.PROGRESS_BAR_H, 0x44FFFFFF);
+                    if (i == 0) HudDraw.fill(graphics, textX, textY + 1, textX + contentWidth * 3 / 8,
+                            textY + 1 + TrackerConstants.PROGRESS_BAR_H, TrackerConstants.COLOR_ACCENT_DEFAULT);
+                }
                 textY += TrackerConstants.PROGRESS_BAR_H + 6;
             }
         } finally {

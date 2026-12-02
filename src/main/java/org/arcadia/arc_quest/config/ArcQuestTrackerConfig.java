@@ -54,6 +54,12 @@ public final class ArcQuestTrackerConfig {
 
     /** Persist the editor draft together, with one config save. */
     public static void save(TrackerLayout.Settings settings, TrackerStyle style) {
+        save(settings, style, enabled());
+    }
+
+    /** Persist the editor draft and visibility together, with one config save. */
+    public static void save(TrackerLayout.Settings settings, TrackerStyle style, boolean enabled) {
+        ENABLED.set(enabled);
         POSITION_X.set(settings.x());
         POSITION_Y.set(settings.y());
         SCALE.set(settings.scale());

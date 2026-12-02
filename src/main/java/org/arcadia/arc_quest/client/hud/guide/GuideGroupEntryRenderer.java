@@ -41,7 +41,7 @@ final class GuideGroupEntryRenderer {
             HudDraw.fill(graphics, x + 2, y + height - 3, x + width - 8, y + height - 2,
                     HudAnimUtil.withAlpha(theme, (int) (0x25 * effectiveAlpha)));
         }
-        if (!HudDraw.isOre()) HudRenderUtil.drawCyberneticEdge(graphics, x + 2, y, height - 2,
+        if (!HudDraw.isOre() && !HudDraw.suppressLegacyChrome()) HudRenderUtil.drawCyberneticEdge(graphics, x + 2, y, height - 2,
                 theme, (int) (0xC0 * effectiveAlpha));
 
         int cardHeight = height - 2;

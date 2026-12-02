@@ -49,7 +49,7 @@ final class JournalGroupEntryRenderer {
             HudDraw.fill(graphics, x + 2, y + height - 3, x + width - 8, y + cardHeight,
                     HudAnimUtil.withAlpha(groupTheme, (int) (0x25 * effectiveAlpha)));
         }
-        if (!HudDraw.isOre()) HudRenderUtil.drawCyberneticEdge(graphics, x + 2, y, cardHeight,
+        if (!HudDraw.isOre() && !HudDraw.suppressLegacyChrome()) HudRenderUtil.drawCyberneticEdge(graphics, x + 2, y, cardHeight,
                 groupTheme, (int) (0xC0 * effectiveAlpha));
 
         float centerY = y + (HudDraw.isOre()

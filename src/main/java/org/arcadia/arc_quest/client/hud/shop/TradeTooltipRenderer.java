@@ -1,7 +1,7 @@
 package org.arcadia.arc_quest.client.hud.shop;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
-import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 
 
 import org.arcadia.arc_quest.client.hud.HudText;
@@ -371,8 +371,8 @@ public class TradeTooltipRenderer {
 
                         int barX = drawX + padding + 6 + (int) (font.width(metaTxt) * 0.8f) + 6, barW = drawW - padding * 2 - (barX - drawX) - 5;
                         if (barW > 10) {
-                            if (HudDraw.isOre()) {
-                                OreUiRenderer.progress(g, barX, currentY + 1, barW, 4,
+                            if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+                                HudStyleRenderer.progress(g, barX, currentY + 1, barW, 4,
                                         (float) sf.owned() / sf.required(), contentAlpha / 255f, 0xD65454);
                             } else {
                                 int fillW = (int) (barW * Math.min(1f, (float) sf.owned() / sf.required()));

@@ -143,6 +143,8 @@ public final class HudRenderUtil {
     }
 
     public static void drawCyberneticEdge(GuiGraphics g, int x, int y, int height, int themeColor, int alpha) {
+        var custom = HudDraw.customStyle();
+        if (custom != null && custom.accentBar(g, x, y, height, alpha / 255f, themeColor)) return;
         if (HudDraw.isStyled()) {
             g.fill(x, y, x + 2, y + height, OrePalette.argb(HudDraw.isOre() ? OrePalette.SPECULAR : themeColor, alpha / 255f));
             return;

@@ -156,6 +156,10 @@ public final class HudAnimUtil {
 
     public static void drawAccentPanel(GuiGraphics g, int x, int y, int w, int h, int bgColor, int accentColor, int accentWidth) {
         if (HudDraw.isStyled()) {
+            if (HudDraw.suppressLegacyChrome()) {
+                HudStyleRenderer.glassAccentPanel(g, x, y, w, h, bgColor, (accentColor >>> 24) / 255f, accentColor);
+                return;
+            }
             HudStyleRenderer.glassPanel(g, x, y, w, h, bgColor, (accentColor >>> 24) / 255f, accentColor);
             g.fill(x + 1, y + 1, x + w - 1, y + 3, accentColor);
             return;

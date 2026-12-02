@@ -317,13 +317,14 @@ public final class CollectionClientRuntimeAudit {
                 CompoundTag recordBefore = records.serializeNBT();
                 HudRect toggle = trackerToggleBounds();
                 click(toggle.x() + 14, toggle.y() + 9, 0);
-                check(ArcQuestTrackerConfig.enabled() != oldTrackerEnabled, "Top-left tracker button did not change visibility");
+                check(mc.screen instanceof org.arcadia.arc_quest.client.config.ArcQuestTrackerLayoutScreen,
+                        "Top-left tracker settings button did not open the tracker layout editor");
+                mc.screen.onClose();
+                check(mc.screen == screen, "Closing tracker layout editor did not return to journal");
                 check(field(ClientQuestTrackingStore.INSTANCE, "snapshot") == snapshot
                                 && Objects.equals(focus, QuestTrackingPresentationState.INSTANCE.collectionBindingIdFor(runtime.getQuestId()))
                                 && recordBefore.equals(records.serializeNBT()) && runtime.getObjectiveProgress("field", 0) == 2,
-                        "Tracker visibility changed tracking or task/record facts");
-                click(toggle.x() + 14, toggle.y() + 9, 0);
-                check(ArcQuestTrackerConfig.enabled() == oldTrackerEnabled, "Tracker button could not restore visibility");
+                        "Opening tracker settings changed tracking or task/record facts");
                 check(filtered().size() == 43 && filtered().get(0).bindingId().equals("iron"),
                         "New session did not retain the original catalog order");
                 step = 204; frames = 0;

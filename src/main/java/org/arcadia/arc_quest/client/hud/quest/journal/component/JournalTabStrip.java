@@ -3,6 +3,7 @@ package org.arcadia.arc_quest.client.hud.quest.journal.component;
 import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
 import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import org.arcadia.arc_quest.client.hud.HudAnimUtil;
@@ -37,13 +38,21 @@ public final class JournalTabStrip {
             HudCursorManager.requestPointer(hovered && alpha > 8);
             TabItem item = tabBounds.item();
             if (HudDraw.isStyled()) drawTabFace(graphics, bounds, item.active(), hovered, alpha, themeColor);
-            int textColor = item.active()
-                    ? HudAnimUtil.withAlpha(0xFFFFFF, alpha)
+            CustomHudStyle custom = HudDraw.customStyle();
+            int textColor = custom != null
+                    ? custom.tabTextColor(item.active(), hovered, alpha, themeColor)
+                    : item.active() ? HudAnimUtil.withAlpha(0xFFFFFF, alpha)
                     : hovered ? HudAnimUtil.withAlpha(0xDDDDDD, alpha)
                     : HudAnimUtil.withAlpha(0x888888, alpha);
             if (alpha > 8) {
-                HudDraw.drawString(graphics, font, item.label(), bounds.x() + 8,
-                        contentTop(bounds, font.lineHeight, true), textColor, true);
+                if (custom != null) {
+                    boolean shadow = custom.tabTextShadow(item.active(), hovered, themeColor);
+                    graphics.drawString(font, item.label(), bounds.x() + 8,
+                            contentTop(bounds, font.lineHeight, shadow), textColor, shadow);
+                } else {
+                    HudDraw.drawString(graphics, font, item.label(), bounds.x() + 8,
+                            contentTop(bounds, font.lineHeight, true), textColor, true);
+                }
                 if (item.unread()) {
                     JournalUnreadBadgeRenderer.draw(graphics, bounds.right() - 4, bounds.y() + 4, alpha);
                 }
@@ -58,6 +67,11 @@ public final class JournalTabStrip {
 
     /** Shared by tabs and the journal actions attached to the active tab. */
     public static void drawTabFace(GuiGraphics g, HudRect bounds, boolean active, boolean hovered, int alpha, int theme) {
+        CustomHudStyle custom = HudDraw.customStyle();
+        if (custom != null && custom.tabFace(g, bounds.x(), bounds.y(), bounds.width(), bounds.height(),
+                active, hovered, alpha / 255f, theme)) {
+            return;
+        }
         if (HudDraw.isOre()) {
             OreUiRenderer.journalControl(g, bounds.x(), bounds.y(), bounds.width(), bounds.height(), active, hovered, alpha / 255f, theme);
         } else if (HudDraw.isStyled()) {

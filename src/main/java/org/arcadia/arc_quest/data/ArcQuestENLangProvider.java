@@ -168,6 +168,7 @@ public class ArcQuestENLangProvider extends ArcQuestLangProvider {
         add("arc_quest.gui.collection.quick_track_unavailable", "This entry has no active requirements");
         add("arc_quest.gui.journal.tracker_show", "Show quest tracker");
         add("arc_quest.gui.journal.tracker_hide", "Hide quest tracker");
+        add("arc_quest.gui.journal.tracker_settings", "Quest Tracker Settings");
         add("arc_quest.hud.history.collection_header", "Compendium investigation topology");
         add("arc_quest.hud.history.collection_phase", "Investigation phase");
         add("arc_quest.hud.history.collection_binding", "Entry requirements");
@@ -658,6 +659,12 @@ public class ArcQuestENLangProvider extends ArcQuestLangProvider {
         add("gui.arc_quest.tracker_layout.hint", "Drag to move · Corner / wheel to resize\nArrow keys: move · Shift: faster · Esc: cancel");
         add("gui.arc_quest.tracker_layout.smaller", "Make the tracker smaller");
         add("gui.arc_quest.tracker_layout.larger", "Make the tracker larger");
+        add("gui.arc_quest.tracker_layout.scale_title", "Quest Tracker Size");
+        add("gui.arc_quest.tracker_layout.scale_label", "Quest Tracker Size");
+        add("gui.arc_quest.tracker_layout.scale_button", "Size %s%%");
+        add("gui.arc_quest.tracker_layout.visibility.shown", "Quest Tracker: Shown");
+        add("gui.arc_quest.tracker_layout.visibility.hidden", "Quest Tracker: Hidden");
+        add("gui.arc_quest.tracker_layout.hidden_badge", "Hidden");
         add("gui.arc_quest.tracker_layout.reset", "Reset");
         add("gui.arc_quest.tracker_layout.save", "Save");
         add("gui.arc_quest.tracker_layout.preview.title", "Quest Tracker Preview");

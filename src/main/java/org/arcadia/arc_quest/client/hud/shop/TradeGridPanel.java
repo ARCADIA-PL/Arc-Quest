@@ -1,6 +1,7 @@
 package org.arcadia.arc_quest.client.hud.shop;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import org.arcadia.arc_quest.client.hud.HudTextSizing;
@@ -82,7 +83,7 @@ public class TradeGridPanel {
         List<TradeEntry> entries = screen.getEntries();
         float alpha = screen.getEffectiveAlpha();
 
-        if (HudDraw.isOre()) {
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
             var search = screen.searchBounds();
             int panelWidth = Math.min(screen.width - 8, Math.max(l.totalW(), search.width()) + 28);
             int left = (screen.width - panelWidth) / 2;
@@ -210,7 +211,7 @@ public class TradeGridPanel {
             g.pose().translate(-cX, -cY, 0);
             HudDraw.surface(g, (int) fd.drawX, (int) fd.drawY, (int) (fd.drawX + l.cardW()), (int) (fd.drawY + l.cardH()), (bgA << 24) | 0x05050A,
                     HudDraw.isOre() ? alpha * fd.clampedEase : alpha, bRgb);
-            if (!HudDraw.isOre()) drawFastFrame(g, (int) fd.drawX, (int) fd.drawY, l.cardW(), l.cardH(), 1, (bdA << 24) | (bRgb & 0xFFFFFF));
+            if (!HudDraw.suppressLegacyChrome()) drawFastFrame(g, (int) fd.drawX, (int) fd.drawY, l.cardW(), l.cardH(), 1, (bdA << 24) | (bRgb & 0xFFFFFF));
             TradeUpdateHighlights.draw(g, screen.getShopId(), entry.getEntryId(), (int) fd.drawX, (int) fd.drawY, l.cardW(), l.cardH(), alpha * fd.clampedEase);
             g.pose().popPose();
 
@@ -220,7 +221,7 @@ public class TradeGridPanel {
                 g.pose().scale(fd.contentScale, fd.contentScale, 1f);
                 g.pose().translate(-cX, -cY, 0);
 
-                if (!HudDraw.isOre() && (state.onCd || state.maxed || state.locked)) {
+                if (!HudDraw.isOre() && !HudDraw.suppressLegacyChrome() && (state.onCd || state.maxed || state.locked)) {
                     int pA = (int) (255 * fd.clampedEase * alpha * (0.6f + 0.4f * pulse));
                     int pC = state.onCd ? 0xFF6666 : (state.maxed ? 0xAAAAAA : 0x4488CC);
                     int dx = (int) fd.drawX, dy = (int) fd.drawY, dw = l.cardW(), dh = l.cardH();
@@ -231,6 +232,10 @@ public class TradeGridPanel {
                     HudDraw.fill(g, dx - 1, dy, dx, dy + dh, HudAnimUtil.withAlpha(pC, pA));
                     HudDraw.fill(g, dx + dw, dy, dx + dw + 1, dy + dh, HudAnimUtil.withAlpha(pC, pA));
                     HudDraw.fill(g, dx, dy, dx + dw, dy + dh, HudAnimUtil.withAlpha(0x000000, (int) (160 * fd.clampedEase * alpha)));
+                } else if (HudDraw.suppressLegacyChrome() && (state.onCd || state.maxed || state.locked)) {
+                    int pC = state.onCd ? 0xE3350D : (state.maxed ? 0x94A3B8 : 0x3B82F6);
+                    HudStyleRenderer.outline(g, (int) fd.drawX, (int) fd.drawY, l.cardW(), l.cardH(),
+                            fd.clampedEase * alpha * (0.65f + 0.35f * pulse), pC);
                 }
 
                 int textY = (int) fd.drawY + textOffset;

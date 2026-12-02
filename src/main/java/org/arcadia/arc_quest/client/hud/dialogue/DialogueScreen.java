@@ -2,6 +2,8 @@ package org.arcadia.arc_quest.client.hud.dialogue;
 
 import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
+import org.arcadia.arc_quest.client.hud.style.api.HudSurfaceTone;
 import org.arcadia.arc_quest.client.hud.HudText;
 import net.minecraft.Util;
 import net.minecraft.ChatFormatting;
@@ -601,7 +603,12 @@ public class DialogueScreen extends Screen {
             int b = (int) (((baseColor & 0xFF) * (1 - hEase)) + ((hoverColor & 0xFF) * hEase));
             int textColor = (r << 16) | (gc << 8) | b;
 
-            HudDraw.drawString(g, font, btnText, logBtnX, logBtnY, HudAnimUtil.withAlpha(textColor, btnSafeAlpha), false);
+            HudDraw.pushSurfaceTone(HudSurfaceTone.DARK);
+            try {
+                HudDraw.drawString(g, font, btnText, logBtnX, logBtnY, HudAnimUtil.withAlpha(textColor, btnSafeAlpha), false);
+            } finally {
+                HudDraw.popSurfaceTone();
+            }
             if (hEase > 0.05f) {
                 int lineW = (int) (font.width(btnText) * hEase);
                 HudDraw.fill(g, logBtnX, logBtnY + font.lineHeight + 1, logBtnX + lineW, logBtnY + font.lineHeight + 2, HudAnimUtil.withAlpha(hoverColor, (int) (btnSafeAlpha * 0.5f)));
@@ -616,18 +623,25 @@ public class DialogueScreen extends Screen {
         }
 
         int yOffsetAnim = Math.round((1f - baseMasterEase) * 15f), textBaseY = targetBaseY + yOffsetAnim;
-        if (HudDraw.isStyled()) HudStyleRenderer.glassPanel(g, textBaseX - 12, textBaseY - 10,
-                maxTextWidth + 24, totalContentHeight + 20,
-                HudAnimUtil.withAlpha(0x090B0E, Math.round(130 * contentAlpha)), contentAlpha, 0xFFFFFF);
+        CustomHudStyle customStyle = HudDraw.customStyle();
+        int boxX = textBaseX - 12, boxY = textBaseY - 10, boxW = maxTextWidth + 24, boxH = totalContentHeight + 20;
+        if (customStyle != null && customStyle.dialogueBox(g, boxX, boxY, boxW, boxH, contentAlpha, 0xE3350D)) {
+            // Drawn by custom dialogue box style.
+        } else if (HudDraw.isStyled()) {
+            HudStyleRenderer.glassPanel(g, boxX, boxY, boxW, boxH,
+                    HudAnimUtil.withAlpha(0x090B0E, Math.round(130 * contentAlpha)), contentAlpha, 0xFFFFFF);
+        }
         if (!textOf(speaker).isBlank() && safeContentAlpha > 5) {
-            g.pose().pushPose();
-            g.pose().translate(textBaseX, textBaseY, 0);
-            g.pose().scale(1.1f, 1.1f, 1f);
-            HudDraw.drawString(g, font, speaker.getVisualOrderText(), 0, 0,
-                    HudAnimUtil.withAlpha(0xFFFFFFFF, safeContentAlpha), true);
-            g.pose().popPose();
-            int spkW = (int) (font.width(textOf(speaker)) * 1.1f);
-            HudDraw.fill(g, textBaseX, textBaseY + 12, textBaseX + spkW + 8, textBaseY + 13, HudAnimUtil.withAlpha(0x44FFFFFF, safeContentAlpha));
+            if (customStyle == null || !customStyle.dialogueSpeaker(g, font, speaker, boxX, boxY, textBaseX, textBaseY, contentAlpha, 0xE3350D)) {
+                g.pose().pushPose();
+                g.pose().translate(textBaseX, textBaseY, 0);
+                g.pose().scale(1.1f, 1.1f, 1f);
+                HudDraw.drawString(g, font, speaker.getVisualOrderText(), 0, 0,
+                        HudAnimUtil.withAlpha(0xFFFFFFFF, safeContentAlpha), true);
+                g.pose().popPose();
+                int spkW = (int) (font.width(textOf(speaker)) * 1.1f);
+                HudDraw.fill(g, textBaseX, textBaseY + 12, textBaseX + spkW + 8, textBaseY + 13, HudAnimUtil.withAlpha(0x44FFFFFF, safeContentAlpha));
+            }
             textBaseY += 28;
         } else textBaseY += 10;
 
@@ -679,6 +693,23 @@ public class DialogueScreen extends Screen {
                 int expandAnim = Math.round(15 * hEase), confirmExpand = isClickTarget ? Math.round(6 * cEase) : 0;
                 int currentX = choiceX - expandAnim - confirmExpand + clickSlideX + Math.round((1f - slideEase) * 60f), currentW = choiceW + expandAnim + confirmExpand;
 
+                int textGray = Math.round(170 + (255 - 170) * hEase), textOffsetX = 12 + Math.round(10 * hEase);
+                Component displayText = choices[i] == null ? Component.empty() : choices[i];
+                if (onCooldown) {
+                    String cooldownText = getChoiceCooldownText(i);
+                    if (!cooldownText.isEmpty()) {
+                        displayText = displayText.copy().append(
+                                Component.literal(" " + cooldownText).withStyle(ChatFormatting.GRAY));
+                    }
+                }
+
+                var safeChoice = StyledTextUtil.fitSingleLine(
+                        font, displayText, currentW - textOffsetX - 10);
+                if (customStyle != null && customStyle.dialogueChoice(g, font, safeChoice, currentX, cy, currentW, choiceH,
+                        hovered, isClickTarget, !onCooldown, hEase, baseAlpha / 255f, 0xE3350D)) {
+                    continue;
+                }
+
                 int bgAlphaVal = Math.round((120 + 40 * hEase) * contentAlpha * revealEase);
                 if (hasClickSelection && !isClickTarget) bgAlphaVal = Math.round(bgAlphaVal * (1f - cEase));
                 int bgBright = isClickTarget ? Math.round(20 * cEase) : 0, bgGray = Math.round(15 + 25 * hEase + bgBright);
@@ -700,18 +731,6 @@ public class DialogueScreen extends Screen {
                     HudDraw.drawString(g, font, ">", currentX + 8, cy + (choiceH - font.lineHeight) / 2 + 1, HudAnimUtil.withAlpha(0xFFFFFF, Math.round(baseAlpha * hEase)), true);
                 }
 
-                int textGray = Math.round(170 + (255 - 170) * hEase), textOffsetX = 12 + Math.round(10 * hEase);
-                Component displayText = choices[i] == null ? Component.empty() : choices[i];
-                if (onCooldown) {
-                    String cooldownText = getChoiceCooldownText(i);
-                    if (!cooldownText.isEmpty()) {
-                        displayText = displayText.copy().append(
-                                Component.literal(" " + cooldownText).withStyle(ChatFormatting.GRAY));
-                    }
-                }
-
-                var safeChoice = StyledTextUtil.fitSingleLine(
-                        font, displayText, currentW - textOffsetX - 10);
                 int finalTextColor;
                 if (onCooldown)
                     finalTextColor = HudAnimUtil.withAlpha((textGray << 16) | (textGray << 8) | textGray, Math.round(baseAlpha * 0.5f));
@@ -735,11 +754,13 @@ public class DialogueScreen extends Screen {
         if (typewriterDone && choices.length == 0 && safeContentAlpha > 5 && !isClosing) {
             float timeSec = now / 1000f, pulseA = 0.3f + 0.7f * (float) Math.abs(Math.sin(timeSec * 3f));
             int indX = textBaseX + font.width(wrappedLines.get(wrappedLines.size() - 1)) + 12, indY = textBaseY + (wrappedLines.size() - 1) * lineHeight + yOffsetAnim + Math.round((float) Math.sin(timeSec * 5f) * 1.5f);
-            g.pose().pushPose();
-            g.pose().translate(indX, indY, 0);
-            g.pose().scale(0.8f, 0.8f, 1f);
-            HudDraw.drawString(g, font, "▼", 0, 0, HudAnimUtil.withAlpha(0xFFFFFFFF, Math.round(safeContentAlpha * pulseA)), true);
-            g.pose().popPose();
+            if (customStyle == null || !customStyle.dialogueContinueIndicator(g, indX, indY, boxX, boxY, boxW, boxH, timeSec, contentAlpha)) {
+                g.pose().pushPose();
+                g.pose().translate(indX, indY, 0);
+                g.pose().scale(0.8f, 0.8f, 1f);
+                HudDraw.drawString(g, font, "▼", 0, 0, HudAnimUtil.withAlpha(0xFFFFFFFF, Math.round(safeContentAlpha * pulseA)), true);
+                g.pose().popPose();
+            }
         }
 
         g.pose().popPose();

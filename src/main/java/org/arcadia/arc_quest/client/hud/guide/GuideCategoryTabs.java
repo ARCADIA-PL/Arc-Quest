@@ -3,6 +3,7 @@ package org.arcadia.arc_quest.client.hud.guide;
 import org.arcadia.arc_quest.client.hud.component.HudRect;
 import org.arcadia.arc_quest.client.hud.quest.journal.component.JournalTabStrip;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiScreenIngredients;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -75,8 +76,16 @@ public class GuideCategoryTabs {
             if (safeAlpha > 8) {
                 HudRect bounds = new HudRect((int) currentTabX, tabY, tw, GuideConstants.TAB_HEIGHT);
                 if (HudDraw.isStyled()) JournalTabStrip.drawTabFace(g, bounds, active, hovered, safeAlpha, theme);
-                HudDraw.drawString(g, screen.getFont(), label, bounds.x() + 8,
-                        JournalTabStrip.contentTop(bounds, screen.getFont().lineHeight, true), textColor, true);
+                CustomHudStyle custom = HudDraw.customStyle();
+                if (custom != null) {
+                    boolean shadow = custom.tabTextShadow(active, hovered, theme);
+                    g.drawString(screen.getFont(), label, bounds.x() + 8,
+                            JournalTabStrip.contentTop(bounds, screen.getFont().lineHeight, shadow),
+                            custom.tabTextColor(active, hovered, safeAlpha, theme), shadow);
+                } else {
+                    HudDraw.drawString(g, screen.getFont(), label, bounds.x() + 8,
+                            JournalTabStrip.contentTop(bounds, screen.getFont().lineHeight, true), textColor, true);
+                }
                 if (screen.hasUnreadGuide(cat)) {
                     HudRenderUtil.drawBreathingRedDot(g, (int) currentTabX + tw - 4,
                             tabY + 4, safeAlpha / 255f);

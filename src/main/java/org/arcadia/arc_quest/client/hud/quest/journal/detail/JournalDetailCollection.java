@@ -1111,8 +1111,8 @@ public final class JournalDetailCollection {
     private static int color(int rgb, int a) { return HudAnimUtil.withAlpha(rgb, a); }
     public static Component text(String key, Object... args) { return Component.translatable("arc_quest.gui.collection." + key, args); }
     private static void bar(GuiGraphics g, int x, int y, int w, int current, int target, int theme, int alpha) {
-        if (HudDraw.isOre()) {
-            OreUiRenderer.progress(g, x, y - 1, w, 5, target <= 0 ? 0 : (float) current / target, alpha / 255f, theme);
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+            HudStyleRenderer.progress(g, x, y - 1, w, 5, target <= 0 ? 0 : (float) current / target, alpha / 255f, theme);
             return;
         }
         HudDraw.fill(g, x, y, x + w, y + 3, color(MUTED, alpha / 9));

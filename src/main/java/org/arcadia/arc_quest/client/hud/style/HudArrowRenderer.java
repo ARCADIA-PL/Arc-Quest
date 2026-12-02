@@ -1,6 +1,7 @@
 package org.arcadia.arc_quest.client.hud.style;
 
 import net.minecraft.client.gui.GuiGraphics;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 import org.arcadia.arc_quest.config.ArcQuestConfig;
 
 /** Native pixel silhouettes. Masks face right and rotate around their visible bounds. */
@@ -27,11 +28,13 @@ public final class HudArrowRenderer {
         int center = HudDraw.isOre()
                 ? Math.round(HudStyleRenderer.oreButtonLabelTop(h, offset, 7, 0)) + 3
                 : offset + (h - offset) / 2;
-        draw(g, x + w / 2, y + center, direction, HudStyleRenderer.buttonText(action, enabled, alpha));
+        draw(g, x + w / 2, y + center, direction, HudStyleRenderer.buttonText(action, enabled, alpha, theme));
     }
 
     public static void draw(GuiGraphics graphics, int x, int y, Direction direction, int color) {
-        String[] mask = switch (ArcQuestConfig.hudArtStyle()) {
+        CustomHudStyle custom = HudDraw.customStyle();
+        if (custom != null && custom.arrow(graphics, x, y, direction, color)) return;
+        String[] mask = switch (org.arcadia.arc_quest.client.hud.style.api.HudStyleRegistry.activeBuiltinStyle()) {
             case DEFAULT -> DEFAULT;
             case ORE -> ORE;
             case MODERNA -> MODERNA;

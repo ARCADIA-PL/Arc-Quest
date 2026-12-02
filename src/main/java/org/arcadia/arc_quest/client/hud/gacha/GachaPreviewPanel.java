@@ -6,6 +6,8 @@ import org.arcadia.arc_quest.config.ArcQuestTextConfig;
 import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
 import org.arcadia.arc_quest.client.hud.style.OreUiRenderer;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
+import org.arcadia.arc_quest.client.hud.style.api.HudSurfaceTone;
 import org.arcadia.arc_quest.client.compat.jei.screen.JeiScreenIngredients;
 
 import org.arcadia.arc_quest.client.hud.HudText;
@@ -168,7 +170,7 @@ public class GachaPreviewPanel {
         float finalGlobalAlpha = Math.max(0, easeProgress) * wipeAlphaMult;
 
         int bgAlpha = (int) (0x77 * easeProgress * (1.0f - rollEase));
-        if (HudDraw.isOre()) {
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
             float backdropAlpha = easeProgress * (1f - rollEase);
             int theme = parent.getShopDef().getThemeColor();
             HudStyleRenderer.panel(g, 0, 0, width, height, backdropAlpha, theme);
@@ -248,7 +250,7 @@ public class GachaPreviewPanel {
         float textAlphaF = alpha * (1f - previewAlphaAnim);
         int targetAlpha = (int) (255 * textAlphaF);
         if (targetAlpha > 5 && !isWiping) {
-            Component prompt = HudDraw.isOre() ? HudText.of("gacha.select_target") : Component.literal("// SELECT TARGET //");
+            Component prompt = (HudDraw.isOre() || HudDraw.isCustomStyled()) ? HudText.of("gacha.select_target") : Component.literal("// SELECT TARGET //");
             HudTextSizing.line(g, Minecraft.getInstance().font, prompt, 0, 0, titleWidth, textScale,
                     HudAnimUtil.withAlpha(0xAAAAAA, targetAlpha), true);
         }
@@ -301,8 +303,8 @@ public class GachaPreviewPanel {
         float percent = (float) current / pityThreshold;
         int startX = centerX - w / 2;
 
-        if (HudDraw.isOre()) {
-            OreUiRenderer.progress(g, startX, y, w, h, percent, alpha / 255f, themeC);
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+            HudStyleRenderer.progress(g, startX, y, w, h, percent, alpha / 255f, themeC);
         } else {
             HudDraw.fill(g, startX, y, startX + w, y + h, HudAnimUtil.withAlpha(0x222222, alpha));
             int fillW = (int) (w * percent);
@@ -376,8 +378,12 @@ public class GachaPreviewPanel {
             g.pose().scale(cardScale, cardScale, 1f);
             g.pose().translate(-(drawX + cardW / 2f), -(drawY + cardH / 2f), 0);
 
-            HudDraw.surface(g, drawX, drawY, drawX + cardW, drawY + cardH, (bgAlpha << 24) | 0x05050A, safeA / 255f, themeC);
-            HudRenderUtil.drawCyberneticEdge(g, drawX, drawY, cardH, themeC, safeA);
+            if (HudDraw.suppressLegacyChrome()) {
+                HudStyleRenderer.glassAccentPanel(g, drawX, drawY, cardW, cardH, (bgAlpha << 24) | 0x05050A, safeA / 255f, themeC);
+            } else {
+                HudDraw.surface(g, drawX, drawY, drawX + cardW, drawY + cardH, (bgAlpha << 24) | 0x05050A, safeA / 255f, themeC);
+                HudRenderUtil.drawCyberneticEdge(g, drawX, drawY, cardH, themeC, safeA);
+            }
             if (!HudDraw.isStyled()) HudDraw.fillGradient(g, drawX + 3, drawY, drawX + cardW, drawY + cardH, HudAnimUtil.withAlpha(themeC, pulseGlowA), 0x00000000);
             if (!HudDraw.isStyled()) HudDraw.fillGradient(g, drawX + 3, drawY + cardH - (int) (24 * responsiveScale), drawX + cardW, drawY + cardH, 0x00000000, HudAnimUtil.withAlpha(0x000000, (int) (safeA * 0.9f)));
 
@@ -388,7 +394,7 @@ public class GachaPreviewPanel {
             if (safeA > 5) {
                 g.pose().pushPose();
                 float textDrawX = drawX + cardW - (name.width * textScale) - 4;
-                float textDrawY = drawY + cardH - (8 * textScale) - 4;
+                float textDrawY = drawY + cardH - (8 * textScale) - (HudDraw.isCustomStyled() ? 6 : 4);
                 g.pose().translate(textDrawX, textDrawY, 0);
                 g.pose().scale(textScale, textScale, 1f);
                 HudDraw.drawString(g, Minecraft.getInstance().font, name.text, 0, 0, HudAnimUtil.withAlpha(0xEEEEEE, safeA), false);
@@ -683,7 +689,7 @@ public class GachaPreviewPanel {
                 int border = v.isShortfall ? 0xFF5555 : parent.getShopDef().getThemeColor();
                 HudDraw.glassSurface(g, currentX - 2, centerY - 10, currentX + 18, centerY + 10,
                         HudAnimUtil.withAlpha(0x121218, (int) ((90 + 60 * costHoverAnims[costIndex]) * costAlpha)), costAlpha, border);
-                if (!HudDraw.isOre()) drawFastFrame(g, currentX - 2, centerY - 10, 20, 20, 1,
+                if (!HudDraw.suppressLegacyChrome()) drawFastFrame(g, currentX - 2, centerY - 10, 20, 20, 1,
                         HudAnimUtil.withAlpha(border, (int) ((80 + 150 * costHoverAnims[costIndex]) * costAlpha)));
             }
 
@@ -757,7 +763,7 @@ public class GachaPreviewPanel {
 
         HudDraw.glassSurface(g, boxX, boxY, boxX + boxW, boxY + boxH,
                 HudAnimUtil.withAlpha(0x050508, safeAlpha), alpha * ease, 0xFF3333);
-        if (!HudDraw.isOre()) {
+        if (!HudDraw.suppressLegacyChrome()) {
             HudDraw.fillGradient(g, boxX, boxY, boxX + boxW, boxY + boxH, HudAnimUtil.withAlpha(0xAA3333, (int) (40 * alpha * ease)), 0);
             drawFastFrame(g, boxX, boxY, boxW, boxH, 1, HudAnimUtil.withAlpha(0xFF3333, safeAlpha));
         }
@@ -792,8 +798,8 @@ public class GachaPreviewPanel {
                 int barX = boxX + padding + 6 + metaWidth + 6, barW = boxW - padding * 2 - (barX - boxX) - 5;
 
                 if (barW > 10) {
-                    if (HudDraw.isOre()) {
-                        OreUiRenderer.progress(g, barX, currentY + 1, barW, 4,
+                    if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+                        HudStyleRenderer.progress(g, barX, currentY + 1, barW, 4,
                                 (float) sf.owned() / sf.required(), safeAlpha / 255f, 0xD65454);
                     } else {
                         int fillW = (int) (barW * Math.min(1f, (float) sf.owned() / sf.required()));
@@ -811,14 +817,15 @@ public class GachaPreviewPanel {
     private void renderRightTerminalTracker(GuiGraphics g, Layout l, float dt, float alpha, boolean isWiping, boolean isClosing) {
         int safeA = (int) (255 * alpha);
         if (safeA <= 5) return;
-        int termColor = HudDraw.isOre() ? 0xDDDDDD : HudAnimUtil.blend(parent.getShopDef().getThemeColor(), 0x00FFFF, 0.15f);
+        int termColor = (HudDraw.isOre() || HudDraw.isCustomStyled()) ? 0xDDDDDD : HudAnimUtil.blend(parent.getShopDef().getThemeColor(), 0x00FFFF, 0.15f);
 
         int h = height - 60, y = 30, spineX = l.termX() + l.termW();
         g.pose().pushPose();
 
-        if (HudDraw.isOre()) {
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
             HudDraw.glassSurface(g, l.termX(), y - 6, spineX + 2, y + h,
-                    HudAnimUtil.withAlpha(0x151515, (int) (safeA * 0.64f)), alpha, termColor);
+                    HudAnimUtil.withAlpha(0x151515, (int) (safeA * 0.64f)), alpha,
+                    HudDraw.isCustomStyled() ? parent.getShopDef().getThemeColor() : termColor);
         } else {
             HudDraw.fill(g, spineX, y, spineX + 1, y + h, HudAnimUtil.withAlpha(termColor, (int) (safeA * 0.4f)));
             HudDraw.fill(g, spineX - 4, y, spineX + 2, y + 2, HudAnimUtil.withAlpha(termColor, safeA));
@@ -834,7 +841,7 @@ public class GachaPreviewPanel {
 
         var font = Minecraft.getInstance().font;
         float textScale = (float) ArcQuestTextConfig.shopScale();
-        Component title = HudDraw.isOre() ? HudText.of("gacha.history") : Component.literal("// UPLINK.LOG");
+        Component title = (HudDraw.isOre() || HudDraw.isCustomStyled()) ? HudText.of("gacha.history") : Component.literal("// UPLINK.LOG");
         int textStartX = l.termX() + 8, maxTextW = spineX - 8 - textStartX;
         HudTextSizing.line(g, font, title, textStartX, y, maxTextW, textScale,
                 HudAnimUtil.withAlpha(termColor, safeA), false);
@@ -922,12 +929,22 @@ public class GachaPreviewPanel {
         if (safeTextAlpha > 5) {
             Component text = waiting ? Component.translatable("arc_quest.gui.gacha.btn.decrypting") : HudRenderUtil.resolveGachaFailButtonText(snapshotFailReason, onCooldown, maxed, locked, insufficientFunds, cooldownText);
             float labelScale = Math.min((float) ArcQuestTextConfig.shopScale(), (l.btnH() - 8f) / font.lineHeight);
-            boolean shadow = !HudDraw.isOre() || canInteract;
+            CustomHudStyle custom = HudDraw.customStyle();
+            boolean shadow = custom != null
+                    ? custom.buttonTextShadow(HudStyleRenderer.Action.PRIMARY, canInteract, baseColor)
+                    : (!HudDraw.isOre() || canInteract);
             int labelY = HudDraw.isOre() ? l.btnY() + Math.round(HudStyleRenderer.oreButtonLabelTop(l.btnH(), styleOffset,
                     font.lineHeight * labelScale, shadow ? labelScale : 0)) : centerY - Math.round(font.lineHeight * labelScale / 2) + styleOffset;
-            HudTextSizing.line(g, font, text, drawX + l.btnW() / 2, labelY,
-                    l.btnW() - 10, labelScale, HudDraw.isStyled() ? HudStyleRenderer.buttonText(HudStyleRenderer.Action.PRIMARY, canInteract, alpha)
-                            : HudAnimUtil.withAlpha(0xFFFFFF, safeTextAlpha), true, shadow);
+            int btnTextColor = HudDraw.isStyled()
+                    ? HudStyleRenderer.buttonText(HudStyleRenderer.Action.PRIMARY, canInteract, alpha, baseColor)
+                    : HudAnimUtil.withAlpha(0xFFFFFF, safeTextAlpha);
+            if (custom != null) HudDraw.pushSurfaceTone(HudSurfaceTone.ACCENT);
+            try {
+                HudTextSizing.line(g, font, text, drawX + l.btnW() / 2, labelY,
+                        l.btnW() - 10, labelScale, btnTextColor, true, shadow);
+            } finally {
+                if (custom != null) HudDraw.popSurfaceTone();
+            }
         }
 
         renderShortfallTooltip(g, l, alpha, drawX);

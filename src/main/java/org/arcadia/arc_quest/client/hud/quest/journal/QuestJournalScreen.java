@@ -1,6 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.journal;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.HudSurfaceTone;
 import net.minecraft.Util;
 import org.arcadia.arc_quest.client.hud.quest.icon.ObjectiveIconSession;
 import org.arcadia.arc_quest.client.hud.quest.icon.portrait.EntityPortraits;
@@ -344,7 +345,7 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
                 this, smx, smy, button, settingsX)) return true;
         if (canInteractWithJournalBackground() && textSettingsButton.mouseClickedAt(
                 this, smx, smy, button, textSettingsX)) return true;
-        if (canInteractWithJournalBackground() && trackerToggleButton.mouseClickedAt(smx, smy, button, trackerX)) {
+        if (canInteractWithJournalBackground() && trackerToggleButton.mouseClickedAt(this, smx, smy, button, trackerX)) {
             playClick(); return true;
         }
         int sw = getScaledWidth(), sh = getScaledHeight();
@@ -523,8 +524,13 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
             float titleScale = 0.95f + 0.05f * easeProgress;
             g.pose().scale(titleScale, titleScale, 1f);
             g.pose().translate(-sw / 2f, -14, 0);
-            HudDraw.drawCenteredString(g, font, title, sw / 2, 14,
-                    HudAnimUtil.withAlpha(0xFFFFFF, safeAlpha));
+            HudDraw.pushSurfaceTone(HudSurfaceTone.DARK);
+            try {
+                HudDraw.drawCenteredString(g, font, title, sw / 2, 14,
+                        HudAnimUtil.withAlpha(0xFFFFFF, safeAlpha));
+            } finally {
+                HudDraw.popSurfaceTone();
+            }
             g.pose().popPose();
         }
 

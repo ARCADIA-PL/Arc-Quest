@@ -1,6 +1,7 @@
 package org.arcadia.arc_quest.client.hud.quest.toast;
 
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ public final class QuestNotificationToast {
     private QuestToastManager.ToastType cachedType;
     private Component cachedTitle;
     private Component cachedDetail;
+    private int cachedRightReserve = -1;
     private FormattedCharSequence title = Component.empty().getVisualOrderText();
     private FormattedCharSequence subtitle = Component.empty().getVisualOrderText();
 
@@ -37,13 +39,16 @@ public final class QuestNotificationToast {
         try {
             graphics.pose().translate(frame.x() - 6 * (1 - alpha) * frame.scale(), frame.y(), 0);
             graphics.pose().scale(frame.scale(), frame.scale(), 1);
-            HudDraw.glassSurface(graphics, 0, 0, QuestToastLayout.WIDTH, QuestToastLayout.HEIGHT,
-                    HudAnimUtil.withAlpha(0x151515, (int) (0x88 * alpha)), alpha, toast.themeColor());
-            HudDraw.fill(graphics, 0, 0, 2, QuestToastLayout.HEIGHT, accent);
-            HudDraw.fill(graphics, 2, 0, QuestToastLayout.WIDTH, 1,
-                    HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x22 * alpha)));
-            HudDraw.fill(graphics, 2, QuestToastLayout.HEIGHT - 1, QuestToastLayout.WIDTH, QuestToastLayout.HEIGHT,
-                    HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x22 * alpha)));
+            CustomHudStyle custom = HudDraw.customStyle();
+            if (custom == null || !custom.toastPanel(graphics, 0, 0, QuestToastLayout.WIDTH, QuestToastLayout.HEIGHT, alpha, toast.themeColor())) {
+                HudDraw.glassSurface(graphics, 0, 0, QuestToastLayout.WIDTH, QuestToastLayout.HEIGHT,
+                        HudAnimUtil.withAlpha(0x151515, (int) (0x88 * alpha)), alpha, toast.themeColor());
+                HudDraw.fill(graphics, 0, 0, 2, QuestToastLayout.HEIGHT, accent);
+                HudDraw.fill(graphics, 2, 0, QuestToastLayout.WIDTH, 1,
+                        HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x22 * alpha)));
+                HudDraw.fill(graphics, 2, QuestToastLayout.HEIGHT - 1, QuestToastLayout.WIDTH, QuestToastLayout.HEIGHT,
+                        HudAnimUtil.withAlpha(0xFFFFFF, (int) (0x22 * alpha)));
+            }
             graphics.pose().pushPose();
             try {
                 graphics.pose().translate(QuestToastLayout.TEXT_X, QuestToastLayout.SUBTITLE_Y, 0);
@@ -62,7 +67,10 @@ public final class QuestNotificationToast {
 
     private void cacheText(Font font, QuestToastManager.DisplayToast toast) {
         Language language = Language.getInstance();
+        CustomHudStyle custom = HudDraw.customStyle();
+        int rightReserve = custom != null ? Math.max(0, custom.toastRightReserve()) : 0;
         if (cachedVersion == toast.version() && cachedFont == font && cachedLanguage == language && cachedType == toast.type()
+                && cachedRightReserve == rightReserve
                 && toast.title().equals(cachedTitle) && toast.detail().equals(cachedDetail)) return;
         cachedVersion = toast.version();
         cachedFont = font;
@@ -70,10 +78,12 @@ public final class QuestNotificationToast {
         cachedType = toast.type();
         cachedTitle = toast.title();
         cachedDetail = toast.detail();
+        cachedRightReserve = rightReserve;
         Component prefix = Component.translatable(toast.type().translationKey);
         Component context = toast.detail().getString().isBlank() ? prefix
                 : prefix.copy().append(Component.literal(" · ")).append(toast.detail());
-        title = StyledTextUtil.fitSingleLine(font, toast.title(), QuestToastLayout.TEXT_WIDTH);
-        subtitle = StyledTextUtil.fitSingleLine(font, context, (int) (QuestToastLayout.TEXT_WIDTH / QuestToastLayout.SUBTITLE_SCALE));
+        int maxWidth = Math.max(40, QuestToastLayout.TEXT_WIDTH - rightReserve);
+        title = StyledTextUtil.fitSingleLine(font, toast.title(), maxWidth);
+        subtitle = StyledTextUtil.fitSingleLine(font, context, (int) (maxWidth / QuestToastLayout.SUBTITLE_SCALE));
     }
 }

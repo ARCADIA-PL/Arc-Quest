@@ -126,8 +126,8 @@ public final class EmbeddedPonderScenePanel {
 
         float progress = scene.getTotalTime() > 0 ? (float) scene.getCurrentTime() / scene.getTotalTime() : 0f;
 
-        if (HudDraw.isOre()) {
-            OreUiRenderer.progress(g, barX, barY - 2, barW, 5, progress, alpha / 255f, themeColor);
+        if (HudDraw.isOre() || HudDraw.isCustomStyled()) {
+            HudStyleRenderer.progress(g, barX, barY - 2, barW, 5, progress, alpha / 255f, themeColor);
         } else {
             HudDraw.fill(g, barX, barY, barX + barW, barY + 1, HudAnimUtil.withAlpha(0x334455, (int) (alpha * 0.4f)));
             int curW = (int) (barW * progress);

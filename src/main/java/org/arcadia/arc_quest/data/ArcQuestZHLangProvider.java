@@ -169,6 +169,7 @@ public class ArcQuestZHLangProvider extends ArcQuestLangProvider {
         add("arc_quest.gui.collection.quick_track_unavailable", "此条目暂无可推进的目标");
         add("arc_quest.gui.journal.tracker_show", "显示任务追踪器");
         add("arc_quest.gui.journal.tracker_hide", "隐藏任务追踪器");
+        add("arc_quest.gui.journal.tracker_settings", "任务追踪器设置");
         add("arc_quest.hud.history.collection_header", "图鉴调查拓扑");
         add("arc_quest.hud.history.collection_phase", "调查章节");
         add("arc_quest.hud.history.collection_binding", "条目要求");
@@ -658,6 +659,12 @@ public class ArcQuestZHLangProvider extends ArcQuestLangProvider {
         add("gui.arc_quest.tracker_layout.hint", "拖动移动 · 拖拽右下角 / 滚轮缩放\n方向键微调 · Shift 加速 · Esc 取消");
         add("gui.arc_quest.tracker_layout.smaller", "缩小任务追踪器");
         add("gui.arc_quest.tracker_layout.larger", "放大任务追踪器");
+        add("gui.arc_quest.tracker_layout.scale_title", "任务追踪器大小");
+        add("gui.arc_quest.tracker_layout.scale_label", "任务追踪器大小");
+        add("gui.arc_quest.tracker_layout.scale_button", "大小 %s%%");
+        add("gui.arc_quest.tracker_layout.visibility.shown", "任务追踪器：显示");
+        add("gui.arc_quest.tracker_layout.visibility.hidden", "任务追踪器：隐藏");
+        add("gui.arc_quest.tracker_layout.hidden_badge", "已隐藏");
         add("gui.arc_quest.tracker_layout.reset", "重置");
         add("gui.arc_quest.tracker_layout.save", "保存");
         add("gui.arc_quest.tracker_layout.preview.title", "任务追踪预览");

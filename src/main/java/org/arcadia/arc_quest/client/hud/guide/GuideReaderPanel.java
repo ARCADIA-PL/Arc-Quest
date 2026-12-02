@@ -4,6 +4,7 @@ import org.arcadia.arc_quest.client.config.ArcQuestTextSettingsButton;
 import org.arcadia.arc_quest.client.hud.component.HudRect;
 import org.arcadia.arc_quest.client.hud.quest.journal.component.JournalTabStrip;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -75,9 +76,14 @@ final class GuideReaderPanel {
         var panel = layout.panel();
 
         // Fade in place: hitboxes and clipping never diverge during the transition.
-        HudDraw.glassFrame(g, panel.x(), panel.y(), panel.width(), panel.height(),
-                color(0x111820, Math.round(opacity * 232)), color(0x536273, alpha * 2 / 3), opacity, theme);
-        if (!HudDraw.isOre()) HudDraw.fill(g, panel.x(), panel.y(), panel.x() + 3, panel.bottom(), color(theme, alpha));
+        if (HudDraw.suppressLegacyChrome()) {
+            HudStyleRenderer.glassAccentPanel(g, panel.x(), panel.y(), panel.width(), panel.height(),
+                    color(0x111820, Math.round(opacity * 232)), opacity, theme);
+        } else {
+            HudDraw.glassFrame(g, panel.x(), panel.y(), panel.width(), panel.height(),
+                    color(0x111820, Math.round(opacity * 232)), color(0x536273, alpha * 2 / 3), opacity, theme);
+            if (!HudDraw.isOre()) HudDraw.fill(g, panel.x(), panel.y(), panel.x() + 3, panel.bottom(), color(theme, alpha));
+        }
         HudDraw.drawString(g, font, HudText.of("guide.datablock"), layout.title().x(), panel.y() + 10,
                 color(theme, alpha), false);
         var titleBox = layout.title();
@@ -139,18 +145,30 @@ final class GuideReaderPanel {
         if (page + 1 < guide.getPageCount()) {
             pageButton(g, layout.next(), HudArrowRenderer.Direction.RIGHT, mouseX, mouseY, theme, alpha, closing);
             if (!ClientGuideCache.INSTANCE.isSeen(guide.getId())) HudRenderUtil.drawBreathingRedDot(g,
-                    layout.next().right() - 2, layout.next().y() + 2, opacity);
+                    layout.next().right() - 2, layout.next().y() + (HudDraw.isCustomStyled() ? 3 : 2), opacity);
         }
         var close = layout.close();
         boolean hover = !closing && close.contains(mouseX, mouseY);
         HudRect closeBounds = new HudRect(close.x(), close.y(), close.width(), close.height());
+        int crossColor = color(0xE3EAF3, alpha);
+        boolean customClose = HudDraw.isCustomStyled();
+        if (customClose) {
+            HudStyleRenderer.button(g, close.x(), close.y(), close.width(), close.height(),
+                    HudStyleRenderer.Action.SECONDARY, hover, true, alpha / 255f, theme);
+            crossColor = HudStyleRenderer.buttonText(HudStyleRenderer.Action.SECONDARY, true, alpha / 255f, theme);
+        } else
         if (HudDraw.isOre()) JournalTabStrip.drawTabFace(g, closeBounds, true, hover, alpha, theme);
         else if (hover) HudDraw.fill(g, close.x(), close.y(), close.right(), close.bottom(), color(theme, alpha / 5));
         int crossX = close.x() + (close.width() - 7) / 2;
         int crossY = JournalTabStrip.contentTop(closeBounds, 7, false);
         for (int i = 0; i < 7; i++) {
-            HudDraw.fill(g, crossX + i, crossY + i, crossX + i + 1, crossY + i + 1, color(0xE3EAF3, alpha));
-            HudDraw.fill(g, crossX + 6 - i, crossY + i, crossX + 7 - i, crossY + i + 1, color(0xE3EAF3, alpha));
+            if (customClose) {
+                g.fill(crossX + i, crossY + i, crossX + i + 1, crossY + i + 1, crossColor);
+                g.fill(crossX + 6 - i, crossY + i, crossX + 7 - i, crossY + i + 1, crossColor);
+            } else {
+                HudDraw.fill(g, crossX + i, crossY + i, crossX + i + 1, crossY + i + 1, crossColor);
+                HudDraw.fill(g, crossX + 6 - i, crossY + i, crossX + 7 - i, crossY + i + 1, crossColor);
+            }
         }
         HudCursorManager.requestPointer(hover);
         if (settingsHovered)

@@ -5,6 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ArcQuestConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<HudArtStyle> HUD_ART_STYLE;
+    public static final ModConfigSpec.ConfigValue<String> HUD_CUSTOM_STYLE;
     public static final ModConfigSpec.BooleanValue ENABLE_QUEST_HISTORY_TAB;
     public static final ModConfigSpec.BooleanValue SHOW_QUEST_HISTORY_UNREAD_DOTS;
     public static final ModConfigSpec.BooleanValue SHOW_QUEST_JOURNAL_MARK_ALL_READ_BUTTON;
@@ -16,6 +17,8 @@ public final class ArcQuestConfig {
         builder.push("appearance");
         HUD_ART_STYLE = builder.comment("Art style for all Arc Quest HUDs and screens. DEFAULT preserves the original appearance; ORE uses pixel bevels; MODERNA uses fantasy metalwork and crystals; CYBERPUNK uses cutouts and luminous accents; WYRMHEART uses gothic engraved metalwork and medallions. All keep existing theme colors and translucent HUD backgrounds. Applies immediately.")
                 .defineEnum("hud_art_style", HudArtStyle.DEFAULT);
+        HUD_CUSTOM_STYLE = builder.comment("Optional custom HUD style id registered by an external mod (e.g. 'arc_quest_pokemon_style:pokemon_day'). Leave empty to use hud_art_style.")
+                .define("hud_custom_style", "");
         builder.pop();
         builder.push("quest_journal");
         ENABLE_QUEST_HISTORY_TAB = builder
@@ -44,6 +47,12 @@ public final class ArcQuestConfig {
 
     public static HudArtStyle hudArtStyle() {
         return SPEC.isLoaded() ? HUD_ART_STYLE.get() : HudArtStyle.DEFAULT;
+    }
+
+    public static String customHudStyleId() {
+        if (!SPEC.isLoaded()) return "";
+        String value = HUD_CUSTOM_STYLE.get();
+        return value == null ? "" : value.trim();
     }
 
     public static boolean isQuestHistoryTabEnabled() {

@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arc-Quest · 宝可梦风格 UI 预览原型 (POKEMON Style)</title>
+<style>
+:root {
+  --pk-red: #E3350D;
+  --pk-red-dark: #B52305;
+  --pk-red-soft: #FFECE8;
+  --pk-yellow: #FFCB05;
+  --pk-yellow-dark: #C99700;
+  --pk-blue: #2A75BB;
+  --pk-cyan: #0EA5E9;
+  --pk-green: #22C55E;
+  --pk-green-dark: #15803D;
+  --pk-danger: #E11D48;
+
+  /* Dynamic quest/tab theme color */
+  --theme: #2A75BB;
+  --theme-rgb: 42, 117, 187;
+
+  /* Day mode (Mainline Sword/Shield + Scarlet/Violet clean bright style) */
+  --bg-panel: #F8FAFC;
+  --bg-panel-top: #FFFFFF;
+  --bg-panel-split: #EBF1F8;
+  --bg-panel-2: #EEF2F7;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F1F7FF;
+  --bg-card-selected: #1E2430;
+  --bg-glass: rgba(248, 250, 253, 0.92);
+  --bg-glass-dark: rgba(24, 30, 44, 0.86);
+  --bg-field: #E9EEF5;
+  --bg-field-focus: #FFFFFF;
+  --border-outer: #1B2230;
+  --border-soft: #CBD5E1;
+  --border-inner: #FFFFFF;
+  --text-main: #1A2233;
+  --text-sub: #54627A;
+  --text-muted: #8492A6;
+  --text-on-selected: #FFFFFF;
+  --text-on-selected-sub: #CBD5E1;
+  --shadow-hard: 0 4px 0 rgba(27, 34, 48, 0.22);
+  --shadow-panel: 0 12px 30px rgba(15, 23, 42, 0.28), 0 3px 0 rgba(27, 34, 48, 0.35);
+  --pattern-color: rgba(27, 34, 48, 0.09);
+  --pattern-grid: rgba(27, 34, 48, 0.055);
+  --ball-watermark: rgba(27, 34, 48, 0.068);
+  --dlg-watermark: rgba(27, 34, 48, 0.072);
+  --league-emblem-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(-18 50 50)'%3E%3Cpath d='M5.34 41.32 A45.5 45.5 0 0 1 94.66 41.32' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M94.66 58.68 A45.5 45.5 0 0 1 5.34 58.68' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M12.21 46 A38 38 0 0 1 87.79 46 L63.94 46 A14.5 14.5 0 0 0 36.06 46 Z' fill='%23000'/%3E%3Cpath d='M87.79 54 A38 38 0 0 1 12.21 54 L21.78 54 A28.5 28.5 0 0 0 78.22 54 Z' fill='%23000'/%3E%3Ccircle cx='50' cy='50' r='8.5' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
+  --btn-sec-bg: #FFFFFF;
+  --btn-sec-hover: #F1F5F9;
+  --btn-sec-text: #1A2233;
+  --btn-sec-bottom: #C5D0DF;
+  --scroll-track: #DCE3EE;
+}
+
+body.mode-night {
+  /* Rotom Dex Night mode (High compatibility with ArcQ light rich-text) */
+  --bg-panel: #161E2E;
+  --bg-panel-top: #1C273D;
+  --bg-panel-split: #111826;
+  --bg-panel-2: #111827;
+  --bg-card: #1F2A3E;
+  --bg-card-hover: #273650;
+  --bg-card-selected: #2B3B58;
+  --bg-glass: rgba(20, 28, 44, 0.90);
+  --bg-glass-dark: rgba(14, 20, 32, 0.90);
+  --bg-field: #0E1524;
+  --bg-field-focus: #131D31;
+  --border-outer: #090D16;
+  --border-soft: #334563;
+  --border-inner: rgba(255, 255, 255, 0.08);
+  --text-main: #F1F5F9;
+  --text-sub: #A5B4CC;
+  --text-muted: #6C7D99;
+  --text-on-selected: #FFFFFF;
+  --text-on-selected-sub: #D6E4FF;
+  --shadow-hard: 0 4px 0 rgba(0, 0, 0, 0.45);
+  --shadow-panel: 0 14px 36px rgba(0, 0, 0, 0.55), 0 3px 0 rgba(0, 0, 0, 0.6);
+  --pattern-color: rgba(148, 179, 224, 0.12);
+  --pattern-grid: rgba(148, 179, 224, 0.065);
+  --ball-watermark: rgba(255, 255, 255, 0.065);
+  --dlg-watermark: rgba(255, 255, 255, 0.072);
+  --btn-sec-bg: #223047;
+  --btn-sec-hover: #2C3D5A;
+  --btn-sec-text: #F1F5F9;
+  --btn-sec-bottom: #101726;
+  --scroll-track: #0E1524;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  background: #0F172A;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ==================== TOP PREVIEW TOOLBAR ==================== */
+.preview-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #141923;
+  border-bottom: 3px solid var(--pk-red);
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  color: #F8FAFC;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+
+.brand-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  font-size: 14px;
+  padding-right: 10px;
+  border-right: 1px solid rgba(255,255,255,0.14);
+}
+
+.brand-chip .sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pk-yellow);
+  background: rgba(255, 203, 5, 0.14);
+  border: 1px solid rgba(255, 203, 5, 0.35);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.nav-btn {
+  appearance: none;
+  border: 1.5px solid rgba(255,255,255,0.14);
+  background: #1E2636;
+  color: #CBD5E1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-btn:hover {
+  background: #2A354B;
+  color: #FFFFFF;
+  border-color: rgba(255,255,255,0.35);
+}
+.nav-btn.active {
+  background: var(--pk-red);
+  color: #FFFFFF;
+  border-color: #FF8E72;
+  box-shadow: 0 2px 0 #8F1B03;
+}
+
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  background: #1E2636;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ctrl-btn {
+  border: none;
+  background: transparent;
+  color: #94A3B8;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.ctrl-btn.active {
+  background: #FFFFFF;
+  color: #141923;
+}
+
+.swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #1E2636;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.swatch:hover { transform: scale(1.15); }
+.swatch.active { border-color: #FFFFFF; box-shadow: 0 0 0 1px #000; }
+
+/* ==================== SIMULATED MINECRAFT STAGE ==================== */
+.stage-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 18px 28px;
+  gap: 14px;
+}
+
+.stage {
+  position: relative;
+  width: min(1240px, 100%);
+  height: 690px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 3px solid #263145;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  background: #4B8BBE;
+}
+
+/* Simulated Minecraft Daylight / Night / Soft Backdrop */
+.mc-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: filter 0.3s ease;
+}
+
+.stage.bg-day .mc-backdrop {
+  background:
+    radial-gradient(circle at 78% 18%, rgba(255, 248, 200, 0.92) 0 42px, rgba(255, 243, 170, 0.25) 44px, transparent 140px),
+    linear-gradient(180deg, #5BA8E6 0%, #8CC8F2 46%, #BFE3F7 58%, #5D9C49 58.2%, #4A8239 74%, #355E2B 100%);
+}
+.stage.bg-night .mc-backdrop {
+  background:
+    radial-gradient(circle at 78% 20%, rgba(226, 240, 255, 0.9) 0 30px, rgba(147, 197, 253, 0.18) 34px, transparent 130px),
+    linear-gradient(180deg, #0B1224 0%, #162342 52%, #1D2D4D 58%, #1C2E24 58.2%, #13211B 78%, #0C1512 100%);
+}
+.stage.bg-soft .mc-backdrop {
+  background:
+    repeating-linear-gradient(-45deg, #1A2233 0 18px, #1F293D 18px 36px);
+}
+
+/* Blocky pixel clouds & hills for authentic Minecraft context */
+.mc-clouds, .mc-hills, .mc-village {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage.bg-soft .mc-clouds,
+.stage.bg-soft .mc-hills,
+.stage.bg-soft .mc-village { opacity: 0; }
+
+.mc-cloud {
+  position: absolute;
+  background: rgba(255,255,255,0.82);
+  box-shadow: 0 5px 0 rgba(190, 215, 238, 0.6);
+}
+.stage.bg-night .mc-cloud {
+  background: rgba(148, 175, 218, 0.16);
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.4);
+}
+
+.mc-hill {
+  position: absolute;
+  bottom: 41.5%;
+  background: #4E8B3D;
+  border-top: 8px solid #6BB54E;
+  box-shadow: inset -12px 0 0 rgba(0,0,0,0.12);
+}
+.stage.bg-night .mc-hill {
+  background: #1C3427;
+  border-top-color: #274835;
+}
+
+.mc-grid-ground {
+  position: absolute;
+  left: 0; right: 0; bottom: 0; height: 42%;
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(0,0,0,0.07) 1px, transparent 1px);
+  background-size: 32px 24px;
+  opacity: 0.7;
+}
+
+/* Simulated NPC sprite standing in center for Dialogue */
+.mc-npc-silhouette {
+  position: absolute;
+  left: 50%;
+  bottom: 245px;
+  transform: translateX(-50%);
+  width: 148px;
+  height: 230px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 20px rgba(0,0,0,0.4));
+}
+.view-dialogue-active .mc-npc-silhouette { display: flex; }
+
+.npc-nametag {
+  background: rgba(15, 23, 42, 0.72);
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.22);
+}
+
+/* ==================== VIEW CONTAINER ==================== */
+.view {
+  position: absolute;
+  inset: 0;
+  display: none;
+  z-index: 5;
+}
+.view.active {
+  display: block;
+  animation: pkFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pkFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== CORE POKEMON DESIGN SYSTEM PRIMITIVES ==================== */
+/* 1. Mainline Panel (HudStyleRenderer.panel) */
+.pk-panel {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(var(--theme-rgb), 0.085), transparent 56%),
+    linear-gradient(180deg, var(--bg-panel-top) 0%, var(--bg-panel) 100%);
+  border: 3px solid var(--border-outer);
+  border-radius: 14px;
+  box-shadow: var(--shadow-panel), inset 0 2px 0 var(--border-inner);
+  overflow: hidden;
+}
+
+body.panel-dots .pk-panel {
+  background:
+    radial-gradient(circle, var(--pattern-color) 1.2px, transparent 1.25px) 0 0 / 16px 16px,
+    linear-gradient(180deg, var(--bg-panel-top) 0%, var(--bg-panel) 100%);
+}
+
+body.panel-grid .pk-panel {
+  background:
+    linear-gradient(90deg, var(--pattern-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(0deg, var(--pattern-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(180deg, var(--bg-panel-top) 0%, var(--bg-panel) 100%);
+}
+
+body.panel-split .pk-panel {
+  background:
+    linear-gradient(126deg, var(--bg-panel-top) 0% 56%, var(--bg-panel-split) 56.2% 100%);
+}
+
+.pk-panel::after {
+  content: "";
+  position: absolute;
+  right: -24px;
+  bottom: -24px;
+  width: 158px;
+  height: 158px;
+  background-color: var(--ball-watermark);
+  -webkit-mask-image: var(--league-emblem-mask);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: var(--league-emblem-mask);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Top accent bar of a Pokémon panel */
+.pk-panel-bar {
+  position: relative;
+  z-index: 2;
+  height: 44px;
+  background: linear-gradient(90deg, var(--pk-red) 0%, #F04B27 65%, var(--theme) 100%);
+  border-bottom: 3px solid var(--border-outer);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  color: #FFFFFF;
+}
+
+.pk-panel-bar.theme-only {
+  background: linear-gradient(100deg, var(--theme) 0%, rgba(var(--theme-rgb), 0.78) 100%);
+}
+
+.pk-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* 2. Glass Panel (HudStyleRenderer.glassPanel) */
+.pk-glass {
+  position: relative;
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  border: 2.5px solid var(--border-outer);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(10, 15, 28, 0.3), inset 0 0 0 2px var(--border-inner);
+}
+.pk-glass-accent {
+  border-left: 6px solid var(--theme);
+}
+
+/* 3. Card (HudStyleRenderer.card) */
+.pk-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 2px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+}
+.pk-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--theme);
+  transform: translateX(2px);
+}
+.pk-card.selected {
+  background: var(--bg-card-selected);
+  border-color: var(--border-outer);
+  color: var(--text-on-selected);
+  box-shadow: inset 5px 0 0 var(--theme), 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.pk-card.selected .subtext {
+  color: var(--text-on-selected-sub) !important;
+}
+
+/* 4. Buttons (PRIMARY / SECONDARY / DANGER) */
+.pk-btn {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2.5px solid var(--border-outer);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+.pk-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.pk-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.pk-btn-primary {
+  background: linear-gradient(180deg, var(--theme) 0%, color-mix(in srgb, var(--theme) 82%, #000) 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+  box-shadow: 0 3px 0 var(--border-outer), inset 0 2px 0 rgba(255,255,255,0.32);
+}
+.pk-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.pk-btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--border-outer); }
+
+.pk-btn-red {
+  background: linear-gradient(180deg, #F04723 0%, var(--pk-red) 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+  box-shadow: 0 3px 0 var(--border-outer), inset 0 2px 0 rgba(255,255,255,0.32);
+}
+.pk-btn-red:hover:not(:disabled) { filter: brightness(1.08); }
+.pk-btn-red:active:not(:disabled) { box-shadow: 0 1px 0 var(--border-outer); }
+
+.pk-btn-secondary {
+  background: var(--btn-sec-bg);
+  color: var(--btn-sec-text);
+  box-shadow: 0 3px 0 var(--btn-sec-bottom), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.pk-btn-secondary:hover:not(:disabled) {
+  background: var(--btn-sec-hover);
+  border-color: var(--theme);
+}
+.pk-btn-secondary:active:not(:disabled) { box-shadow: 0 1px 0 var(--btn-sec-bottom); }
+
+.pk-btn-danger {
+  background: linear-gradient(180deg, #F43F5E 0%, #BE123C 100%);
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 var(--border-outer), inset 0 2px 0 rgba(255,255,255,0.25);
+}
+
+.pk-btn-gold {
+  background: linear-gradient(180deg, #FFE047 0%, #F5B700 100%);
+  color: #1A2233;
+  box-shadow: 0 3px 0 var(--border-outer), inset 0 2px 0 rgba(255,255,255,0.6);
+}
+
+/* 5. Search / Input Field (HudStyleRenderer.field) */
+.pk-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-field);
+  border: 2px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 6px 12px;
+  transition: all 0.14s;
+}
+.pk-field:focus-within, .pk-field.focused {
+  background: var(--bg-field-focus);
+  border-color: var(--theme);
+  box-shadow: 0 0 0 3px rgba(var(--theme-rgb), 0.18);
+}
+.pk-field input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  width: 100%;
+  font-family: inherit;
+}
+.pk-field input::placeholder { color: var(--text-muted); }
+
+/* 6. HP-Bar Style Progress Bar (HudStyleRenderer.progress) */
+.pk-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pk-hp-tag {
+  background: #1A2233;
+  color: var(--pk-yellow);
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+.pk-progress {
+  position: relative;
+  flex: 1;
+  height: 11px;
+  background: #1E2636;
+  border: 2px solid var(--border-outer);
+  border-radius: 999px;
+  overflow: hidden;
+  padding: 1px;
+}
+.pk-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5CF082 0%, #22C55E 65%, #16A34A 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.45);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pk-progress-fill.theme-fill {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme) 72%, #fff) 0%, var(--theme) 70%);
+}
+.pk-progress-fill.mid {
+  background: linear-gradient(180deg, #FDE047 0%, #EAB308 70%);
+}
+.pk-progress-fill.low {
+  background: linear-gradient(180deg, #FB7185 0%, #E11D48 70%);
+}
+
+/* Skewed Pokémon Mainline Tab */
+.pk-tab {
+  appearance: none;
+  position: relative;
+  border: 2.5px solid var(--border-outer);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  padding: 7px 18px;
+  border-radius: 10px;
+  transform: skewX(-10deg);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+  transition: all 0.14s;
+}
+.pk-tab > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: skewX(10deg);
+}
+.pk-tab:hover {
+  border-color: var(--theme);
+  color: var(--text-main);
+}
+.pk-tab.active {
+  background: var(--theme);
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 var(--border-outer), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+
+.pk-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2.5px solid var(--border-outer);
+  background: var(--bg-card);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+  transition: all 0.12s;
+}
+.pk-icon-btn:hover {
+  background: var(--theme);
+  color: #FFF;
+  transform: translateY(-1px);
+}
+
+.pk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(var(--theme-rgb), 0.15);
+  color: var(--theme);
+  border: 1.5px solid rgba(var(--theme-rgb), 0.35);
+}
+body.mode-night .pk-badge {
+  color: color-mix(in srgb, var(--theme) 68%, #FFF);
+}
+
+/* Poké Ball miniature icon (vector SVG, authentic 32% button ratio) */
+.pokeball-ico {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='16' cy='16' r='13.8'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='32' height='16' fill='%23E63926'/%3E%3Cellipse cx='11.5' cy='8.2' rx='4.6' ry='2.2' transform='rotate(-24 11.5 8.2)' fill='%23FFF' opacity='0.34'/%3E%3Crect y='16' width='32' height='16' fill='%23FFFFFF'/%3E%3Cpath d='M2 23.5 Q16 30.5 30 23.5 L30 32 L2 32 Z' fill='%23D4DEEA'/%3E%3Crect y='14.5' width='32' height='3' fill='%231A2233'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='13.8' fill='none' stroke='%231A2233' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231A2233'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23FFFFFF'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.pokeball-ico.great {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='16' cy='16' r='13.8'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='32' height='16' fill='%232563EB'/%3E%3Cpath d='M2.5 10.5 L9.8 3.2 L13.2 5.6 L6.2 13 Z' fill='%23E63926'/%3E%3Cpath d='M29.5 10.5 L22.2 3.2 L18.8 5.6 L25.8 13 Z' fill='%23E63926'/%3E%3Cellipse cx='14.5' cy='6.5' rx='3.4' ry='1.5' fill='%23FFF' opacity='0.28'/%3E%3Crect y='16' width='32' height='16' fill='%23FFFFFF'/%3E%3Cpath d='M2 23.5 Q16 30.5 30 23.5 L30 32 L2 32 Z' fill='%23D4DEEA'/%3E%3Crect y='14.5' width='32' height='3' fill='%231A2233'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='13.8' fill='none' stroke='%231A2233' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231A2233'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23FFFFFF'/%3E%3C/svg%3E");
+}
+.pokeball-ico.ultra {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='16' cy='16' r='13.8'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='32' height='16' fill='%23272C38'/%3E%3Cpath d='M7.4 16 L7.4 9.2 A8.6 6.2 0 0 1 24.6 9.2 L24.6 16' fill='none' stroke='%23FACC15' stroke-width='3.2'/%3E%3Crect y='16' width='32' height='16' fill='%23FFFFFF'/%3E%3Cpath d='M2 23.5 Q16 30.5 30 23.5 L30 32 L2 32 Z' fill='%23D4DEEA'/%3E%3Crect y='14.5' width='32' height='3' fill='%231A2233'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='13.8' fill='none' stroke='%231A2233' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231A2233'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23FFFFFF'/%3E%3C/svg%3E");
+}
+.pokeball-ico.master {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='16' cy='16' r='13.8'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='32' height='16' fill='%237C3AED'/%3E%3Ccircle cx='6.2' cy='8.2' r='4' fill='%23EC4899'/%3E%3Ccircle cx='25.8' cy='8.2' r='4' fill='%23EC4899'/%3E%3Cpath d='M12.4 10.8 L12.4 5.6 L16 9 L19.6 5.6 L19.6 10.8' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect y='16' width='32' height='16' fill='%23FFFFFF'/%3E%3Cpath d='M2 23.5 Q16 30.5 30 23.5 L30 32 L2 32 Z' fill='%23D4DEEA'/%3E%3Crect y='14.5' width='32' height='3' fill='%231A2233'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='13.8' fill='none' stroke='%231A2233' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231A2233'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23FFFFFF'/%3E%3C/svg%3E");
+}
+
+/* Custom Scrollbar */
+.pk-scroll {
+  overflow-y: auto;
+}
+.pk-scroll::-webkit-scrollbar { width: 8px; }
+.pk-scroll::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 999px;
+}
+.pk-scroll::-webkit-scrollbar-thumb {
+  background: var(--theme);
+  border-radius: 999px;
+  border: 2px solid var(--scroll-track);
+}
+
+/* ==================== VIEW 1: DIALOGUE SCREEN ==================== */
+.dlg-letterbox-top, .dlg-letterbox-bot {
+  position: absolute;
+  left: 0; right: 0;
+  height: 44px;
+  background: rgba(12, 16, 26, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  z-index: 6;
+}
+.dlg-letterbox-top { top: 0; border-bottom: 2px solid rgba(255,255,255,0.08); }
+.dlg-letterbox-bot { bottom: 0; border-top: 2px solid rgba(255,255,255,0.08); }
+
+.dlg-top-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #CBD5E1;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(255,255,255,0.16);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.dlg-top-pill:hover {
+  background: var(--pk-red);
+  border-color: #FF8E72;
+  color: #FFF;
+}
+
+/* Mainline Pokémon Capsule Dialogue Box (Sword/Shield & Scarlet/Violet) */
+.dlg-box-wrap {
+  position: absolute;
+  left: 44px;
+  right: 360px;
+  bottom: 72px;
+  z-index: 8;
+}
+
+.dlg-speaker-tag {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 22px;
+  margin-bottom: -14px;
+  padding: 6px 20px 6px 12px;
+  background: #1A2233;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  border-radius: 999px;
+  border: 3px solid var(--border-outer);
+  box-shadow: 0 3px 0 rgba(0,0,0,0.32), inset 0 2px 0 rgba(255,255,255,0.16);
+}
+.dlg-speaker-role {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pk-yellow);
+  padding-left: 6px;
+  border-left: 1px solid rgba(255,255,255,0.22);
+}
+
+.dlg-main-box {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-glass);
+  border: 4px solid var(--border-outer);
+  border-radius: 26px;
+  padding: 28px 34px 24px 30px;
+  min-height: 146px;
+  box-shadow:
+    0 12px 30px rgba(0,0,0,0.38),
+    0 5px 0 rgba(27,34,48,0.4),
+    inset 0 0 0 3px var(--border-inner),
+    inset 8px 0 0 var(--pk-red);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.dlg-main-box::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  right: -14px;
+  width: 118px;
+  height: 118px;
+  background-color: var(--dlg-watermark);
+  -webkit-mask-image: var(--league-emblem-mask);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: var(--league-emblem-mask);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dlg-text {
+  position: relative;
+  z-index: 1;
+  font-size: 17px;
+  line-height: 1.72;
+  font-weight: 700;
+  color: var(--text-main);
+  min-height: 82px;
+  white-space: pre-line;
+}
+.dlg-text .hl {
+  color: var(--pk-red);
+  font-weight: 900;
+}
+body.mode-night .dlg-text .hl {
+  color: var(--pk-yellow);
+}
+
+.dlg-next-tri {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  z-index: 2;
+  width: 0; height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 13px solid var(--pk-red);
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,0.35));
+  animation: pkBounce 0.72s infinite ease-in-out;
+}
+@keyframes pkBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* Right-side Pokémon Mainline Choice Stack */
+.dlg-choices {
+  position: absolute;
+  right: 38px;
+  bottom: 76px;
+  width: 296px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9;
+}
+
+.dlg-choice-btn {
+  position: relative;
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px 13px 22px;
+  border-radius: 999px;
+  border: 3px solid var(--border-outer);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.32);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dlg-choice-btn .arrow {
+  width: 0; height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 9px solid var(--pk-red);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: all 0.14s;
+  flex-shrink: 0;
+}
+.dlg-choice-btn:hover {
+  background: #1A2233;
+  color: #FFFFFF;
+  border-color: var(--pk-yellow);
+  transform: translateX(-12px);
+  box-shadow: 0 5px 0 rgba(0,0,0,0.45), inset 6px 0 0 var(--pk-red);
+}
+.dlg-choice-btn:hover .arrow {
+  opacity: 1;
+  transform: translateX(0);
+  border-left-color: var(--pk-yellow);
+}
+.dlg-choice-btn .cd-tag {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(100,116,139,0.22);
+  color: var(--text-muted);
+}
+
+/* Optional Dialogue History & Delivery overlay inside Dialogue view */
+.dlg-drawer {
+  position: absolute;
+  top: 56px;
+  left: 30px;
+  width: 440px;
+  max-height: 360px;
+  z-index: 15;
+  display: none;
+  flex-direction: column;
+}
+.dlg-drawer.open { display: flex; }
+
+.dlg-delivery-pop {
+  position: absolute;
+  top: 72px;
+  right: 38px;
+  width: 310px;
+  z-index: 14;
+  display: none;
+}
+.dlg-delivery-pop.open { display: block; }
+
+/* ==================== VIEW 2: QUEST JOURNAL ==================== */
+.journal-shell {
+  position: absolute;
+  inset: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.journal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journal-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 6px;
+}
+.journal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.journal-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 14px;
+}
+.journal-list-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.journal-list-inner {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+}
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(var(--theme-rgb), 0.18), rgba(var(--theme-rgb), 0.05));
+  border: 2px solid rgba(var(--theme-rgb), 0.35);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+.group-count {
+  background: var(--theme);
+  color: #FFF;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.quest-row-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.quest-row-sub {
+  font-size: 11.5px;
+  color: var(--text-sub);
+  margin-top: 3px;
+}
+.journal-detail-inner {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+}
+.detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed var(--border-soft);
+}
+.detail-subtabs {
+  display: flex;
+  gap: 8px;
+}
+.subtab-pill {
+  border: 2px solid var(--border-soft);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.subtab-pill.active {
+  background: #1A2233;
+  color: var(--pk-yellow);
+  border-color: var(--border-outer);
+}
+.obj-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-soft);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.obj-row.done {
+  border-color: #22C55E;
+  background: color-mix(in srgb, var(--bg-card) 92%, #22C55E);
+}
+.obj-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--bg-panel-2);
+  border: 2px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.reward-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.reward-slot {
+  width: 84px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-soft);
+  border-radius: 11px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.reward-slot .ico { font-size: 22px; }
+.reward-slot .nm { font-size: 11px; font-weight: 800; color: var(--text-main); }
+.reward-slot .ct { font-size: 10.5px; font-weight: 800; color: var(--theme); }
+
+/* ==================== VIEW 3: POKEDEX COLLECTION ==================== */
+.dex-shell {
+  position: absolute;
+  inset: 18px 22px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+}
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 12px;
+}
+.dex-slot {
+  position: relative;
+  background: var(--bg-card);
+  border: 2.5px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.14s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.dex-slot:hover {
+  border-color: var(--pk-red);
+  transform: translateY(-2px);
+}
+.dex-slot.selected {
+  border-color: var(--border-outer);
+  background: linear-gradient(180deg, rgba(227,53,13,0.14), var(--bg-card));
+  box-shadow: 0 3px 0 var(--border-outer), inset 0 0 0 2px var(--pk-red);
+}
+.dex-slot.unknown .dex-emoji {
+  filter: brightness(0) opacity(0.32);
+}
+.dex-no {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--text-muted);
+}
+.dex-caught {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.dex-emoji { font-size: 30px; margin-top: 8px; }
+.dex-name { font-size: 11.5px; font-weight: 800; color: var(--text-main); }
+
+.dex-milestone-bar {
+  padding: 12px 14px;
+  border-top: 2px solid var(--border-soft);
+  background: var(--bg-panel-2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==================== VIEW 4: IN-GAME HUD & NOTIFICATIONS ==================== */
+.hud-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Control bar at bottom for testing HUD triggers */
+.hud-demo-dock {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  background: rgba(15, 23, 42, 0.88);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 999px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+}
+
+/* Right-top Quest Tracker */
+.hud-tracker {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 286px;
+  z-index: 12;
+}
+.tracker-head {
+  background: linear-gradient(95deg, #1A2233 0%, #273248 100%);
+  color: #FFF;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2.5px solid var(--theme);
+  border-radius: 11px 11px 0 0;
+}
+.tracker-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Left-center Unified Toast (QuestNotificationOverlay, 180x32 scaled) */
+.hud-toast-slot {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  width: 310px;
+}
+.pk-toast {
+  position: relative;
+  background: var(--bg-glass);
+  border: 3px solid var(--border-outer);
+  border-left: 8px solid var(--theme);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.38);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pk-toast.pop-anim {
+  animation: toastSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Center Quest Splash Banner */
+.hud-splash {
+  position: absolute;
+  top: 116px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  min-width: 420px;
+  text-align: center;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+.hud-splash.hidden {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.92);
+}
+.splash-ribbon {
+  position: relative;
+  background: linear-gradient(90deg, rgba(26,34,51,0) 0%, #1A2233 14%, #1A2233 86%, rgba(26,34,51,0) 100%);
+  padding: 14px 48px;
+  border-top: 3px solid var(--pk-yellow);
+  border-bottom: 3px solid var(--pk-red);
+  color: #FFFFFF;
+}
+.splash-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: var(--pk-yellow);
+  text-transform: uppercase;
+}
+.splash-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin-top: 3px;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.45);
+}
+
+/* Waypoint Marker (Poké Ball Pin) */
+.pk-waypoint {
+  position: absolute;
+  left: 42%;
+  top: 48%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 10;
+}
+.pin-ball {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--theme) 0 50%, #FFFFFF 50% 100%);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  position: relative;
+}
+.pin-ball::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='16' cy='16' r='13.8'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Cellipse cx='11.5' cy='8.2' rx='4.6' ry='2.2' transform='rotate(-24 11.5 8.2)' fill='%23FFF' opacity='0.34'/%3E%3Cpath d='M2 23.5 Q16 30.5 30 23.5 L30 32 L2 32 Z' fill='%23CBD5E1' opacity='0.65'/%3E%3Crect y='14.5' width='32' height='3' fill='%231A2233'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='13.8' fill='none' stroke='%231A2233' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231A2233'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23FFFFFF'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+.pin-ball::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #1A2233;
+}
+.pin-dist {
+  margin-top: 6px;
+  background: rgba(20, 26, 38, 0.86);
+  color: #FFFFFF;
+  border: 1.5px solid var(--theme);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Screen Edge Pointer */
+.pk-edge-pointer {
+  position: absolute;
+  left: 18px;
+  top: 24%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(20,26,38,0.88);
+  border: 2px solid var(--pk-red);
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: #FFF;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* ==================== VIEW 5: POKE MART SHOP ==================== */
+.shop-shell {
+  position: absolute;
+  inset: 22px 44px;
+  display: flex;
+  flex-direction: column;
+}
+.shop-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 14px;
+  padding: 14px;
+  position: relative;
+  z-index: 2;
+}
+.shop-body.quick-mode {
+  grid-template-columns: 1fr;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+.shop-body.quick-mode .shop-cats { display: none; }
+.mart-coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1A2233;
+  color: var(--pk-yellow);
+  border: 2px solid var(--pk-yellow);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.trade-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 9px 12px;
+  transition: all 0.14s;
+}
+.trade-row:hover {
+  border-color: var(--pk-blue);
+  background: var(--bg-card-hover);
+}
+
+/* ==================== VIEW 6: GACHA ROLLER ==================== */
+.gacha-shell {
+  position: absolute;
+  inset: 22px 46px;
+  display: flex;
+  flex-direction: column;
+}
+.roller-viewport {
+  position: relative;
+  height: 152px;
+  background: #111827;
+  border: 3px solid var(--border-outer);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.roller-needle {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  background: var(--pk-yellow);
+  z-index: 5;
+  box-shadow: 0 0 12px rgba(255, 203, 5, 0.9);
+}
+.roller-needle::before, .roller-needle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+}
+.roller-needle::before { top: 0; border-top: 10px solid var(--pk-yellow); }
+.roller-needle::after { bottom: 0; border-bottom: 10px solid var(--pk-yellow); }
+
+.roller-track {
+  display: flex;
+  gap: 10px;
+  padding: 0 12px;
+  transition: transform 2.4s cubic-bezier(0.12, 0.88, 0.18, 1);
+  will-change: transform;
+}
+.gacha-tile {
+  width: 112px;
+  height: 118px;
+  border-radius: 12px;
+  background: #1E293B;
+  border: 2.5px solid #475569;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #FFFFFF;
+}
+.gacha-tile.r-common { border-color: #94A3B8; border-top: 6px solid #E3350D; }
+.gacha-tile.r-rare { border-color: #38BDF8; border-top: 6px solid #2563EB; background: #162640; }
+.gacha-tile.r-epic { border-color: #FACC15; border-top: 6px solid #EAB308; background: #2D2612; }
+.gacha-tile.r-legend { border-color: #C084FC; border-top: 6px solid #9333EA; background: #2A1640; }
+
+.gacha-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 24, 0.78);
+  backdrop-filter: blur(5px);
+  z-index: 25;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.gacha-modal.open { display: flex; }
+
+/* ==================== VIEW 7: TRAINER GUIDE ==================== */
+.guide-shell {
+  position: absolute;
+  inset: 22px 34px;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 14px;
+}
+.guide-figure {
+  height: 170px;
+  border-radius: 12px;
+  border: 2.5px solid var(--border-outer);
+  background:
+    radial-gradient(circle at 82% 24%, rgba(255,203,5,0.35), transparent 45%),
+    linear-gradient(135deg, #1E3A8A 0%, #0EA5E9 55%, #38BDF8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: #FFF;
+  padding: 16px;
+}
+
+/* ==================== VIEW 8: CONFIG & PRIMITIVES ==================== */
+.spec-shell {
+  position: absolute;
+  inset: 18px 22px;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+}
+.config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-soft);
+  border-left: 5px solid var(--theme);
+  border-radius: 10px;
+}
+
+/* Footer Design Notes */
+.design-notes {
+  width: min(1240px, 100%);
+  background: #141923;
+  border: 1.5px solid #263145;
+  border-radius: 12px;
+  padding: 12px 18px;
+  color: #CBD5E1;
+  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.design-notes strong { color: var(--pk-yellow); }
+</style>
+</head>
+<body class="">
+
+<!-- ==================== TOP PREVIEW TOOLBAR ==================== -->
+<header class="preview-toolbar">
+  <div class="brand-chip">
+    <span class="pokeball-ico"></span>
+    <span>ARC-QUEST</span>
+    <span class="sub">POKÉMON STYLE</span>
+  </div>
+
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-btn active" data-view="dialogue">💬 对话系统</button>
+    <button class="nav-btn" data-view="journal">📘 任务日志</button>
+    <button class="nav-btn" data-view="pokedex">📱 收集图鉴</button>
+    <button class="nav-btn" data-view="hud">🧭 常驻HUD与通知</button>
+    <button class="nav-btn" data-view="shop">🏪 友好商店</button>
+    <button class="nav-btn" data-view="gacha">🎱 精灵球扭蛋</button>
+    <button class="nav-btn" data-view="guide">📖 训练家指南</button>
+    <button class="nav-btn" data-view="spec">⚙️ 配置与控件规范</button>
+  </nav>
+
+  <div class="toolbar-controls">
+    <div class="ctrl-group" title="切换日间正作白 / 洛托姆暗夜蓝">
+      <button class="ctrl-btn active" data-mode="day">☀️ 正作明朗白</button>
+      <button class="ctrl-btn" data-mode="night">🌙 洛托姆暗夜</button>
+    </div>
+    <div class="ctrl-group" title="切换任务面板底纹款式">
+      <button class="ctrl-btn active" data-panel="clean">柔光纯底</button>
+      <button class="ctrl-btn" data-panel="dots">洛托姆点阵</button>
+      <button class="ctrl-btn" data-panel="grid">图鉴细格</button>
+      <button class="ctrl-btn" data-panel="split">联盟切面</button>
+    </div>
+    <div class="ctrl-group" title="切换游戏画面背景">
+      <button class="ctrl-btn active" data-bg="day">草原昼</button>
+      <button class="ctrl-btn" data-bg="night">夜空</button>
+      <button class="ctrl-btn" data-bg="soft">暗纹</button>
+    </div>
+    <div class="swatch-row" title="模拟 Arc-Quest 任务/标签主题色染色">
+      <span style="font-size:11px;color:#94A3B8;font-weight:700;">主题色</span>
+      <button class="swatch active" style="background:#2A75BB" data-color="#2A75BB" data-rgb="42, 117, 187" title="进行中 · 超级球蓝"></button>
+      <button class="swatch" style="background:#22C55E" data-color="#22C55E" data-rgb="34, 197, 94" title="已完成 · 草系翠绿"></button>
+      <button class="swatch" style="background:#E3350D" data-color="#E3350D" data-rgb="227, 53, 13" title="重要/失败 · 精灵球红"></button>
+      <button class="swatch" style="background:#EAB308" data-color="#EAB308" data-rgb="234, 179, 8" title="传说/剧情 · 皮卡丘金"></button>
+      <button class="swatch" style="background:#9333EA" data-color="#9333EA" data-rgb="147, 51, 234" title="大师球紫"></button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== STAGE ==================== -->
+<main class="stage-wrap">
+  <div class="stage bg-day view-dialogue-active" id="stage">
+    <!-- Simulated Minecraft World Backdrop -->
+    <div class="mc-backdrop">
+      <div class="mc-clouds">
+        <div class="mc-cloud" style="left:8%;top:11%;width:150px;height:26px;"></div>
+        <div class="mc-cloud" style="left:11%;top:8.5%;width:80px;height:20px;"></div>
+        <div class="mc-cloud" style="left:44%;top:14%;width:190px;height:28px;"></div>
+        <div class="mc-cloud" style="left:70%;top:22%;width:130px;height:22px;"></div>
+      </div>
+      <div class="mc-hills">
+        <div class="mc-hill" style="left:-2%;width:290px;height:94px;"></div>
+        <div class="mc-hill" style="left:18%;width:210px;height:132px;"></div>
+        <div class="mc-hill" style="right:10%;width:260px;height:110px;"></div>
+        <div class="mc-hill" style="right:-3%;width:180px;height:146px;"></div>
+      </div>
+      <div class="mc-grid-ground"></div>
+    </div>
+
+    <!-- NPC Stand-in for Dialogue -->
+    <div class="mc-npc-silhouette">
+      <div class="npc-nametag">大木博士 · 研究所所长</div>
+      <svg width="118" height="190" viewBox="0 0 118 190" fill="none">
+        <rect x="33" y="8" width="52" height="52" rx="4" fill="#F1C9A5" stroke="#1A2233" stroke-width="3"/>
+        <rect x="31" y="4" width="56" height="16" rx="3" fill="#94A3B8" stroke="#1A2233" stroke-width="3"/>
+        <rect x="44" y="30" width="7" height="7" fill="#1A2233"/>
+        <rect x="67" y="30" width="7" height="7" fill="#1A2233"/>
+        <rect x="52" y="45" width="14" height="4" rx="2" fill="#B45309"/>
+        <rect x="27" y="62" width="64" height="76" rx="5" fill="#F8FAFC" stroke="#1A2233" stroke-width="3"/>
+        <rect x="49" y="62" width="20" height="76" fill="#B91C1C"/>
+        <rect x="56" y="62" width="6" height="40" fill="#FDE047"/>
+        <rect x="8" y="64" width="18" height="66" rx="4" fill="#F8FAFC" stroke="#1A2233" stroke-width="3"/>
+        <rect x="92" y="64" width="18" height="66" rx="4" fill="#F8FAFC" stroke="#1A2233" stroke-width="3"/>
+        <circle cx="101" cy="134" r="11" fill="#E3350D" stroke="#1A2233" stroke-width="2.5"/>
+        <path d="M90 134 H112 A11 11 0 0 1 90 134 Z" fill="#FFFFFF" stroke="#1A2233" stroke-width="2.5"/>
+        <circle cx="101" cy="134" r="3.5" fill="#FFFFFF" stroke="#1A2233" stroke-width="2"/>
+        <rect x="31" y="138" width="24" height="44" rx="3" fill="#785A40" stroke="#1A2233" stroke-width="3"/>
+        <rect x="63" y="138" width="24" height="44" rx="3" fill="#785A40" stroke="#1A2233" stroke-width="3"/>
+      </svg>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 1: DIALOGUE SCREEN -->
+    <!-- ================================================================ -->
+    <section class="view active" id="view-dialogue">
+      <div class="dlg-letterbox-top">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="dlg-top-pill" id="btnToggleHistory">📜 对话记录 (L)</button>
+          <button class="dlg-top-pill" id="btnToggleDelivery">🎁 演示对话交付</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:11.5px;color:#94A3B8;font-weight:700;">点击对话框加速打字 · 点击右侧选项推进剧情</span>
+          <button class="dlg-top-pill" id="btnReplayDlg">↺ 重播</button>
+          <button class="dlg-top-pill" title="字号设置">Aa</button>
+        </div>
+      </div>
+
+      <!-- Dialogue History Drawer -->
+      <div class="pk-panel dlg-drawer" id="dlgHistoryDrawer">
+        <div class="pk-panel-bar">
+          <div class="pk-panel-title"><span class="pokeball-ico"></span> 对话记录 · LOG</div>
+          <button class="pk-btn pk-btn-secondary" style="padding:3px 10px;font-size:11px;" id="btnCloseHistory">关闭</button>
+        </div>
+        <div class="pk-scroll" style="padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:2;" id="dlgHistoryList"></div>
+      </div>
+
+      <!-- Dialogue Delivery Panel (DialogueDeliveryPanel) -->
+      <div class="pk-panel dlg-delivery-pop" id="dlgDeliveryPop">
+        <div class="pk-panel-bar theme-only">
+          <div class="pk-panel-title">🎒 物品交付</div>
+          <button class="pk-btn pk-btn-secondary" style="padding:3px 10px;font-size:11px;" id="btnCloseDelivery">收起</button>
+        </div>
+        <div style="padding:12px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:2;">
+          <div style="font-size:12px;color:var(--text-sub);font-weight:700;">将所需道具交付给大木博士以完成研究：</div>
+          <div class="obj-row done">
+            <div class="obj-icon">🔴</div>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:800;">红白精灵球</div>
+              <div style="font-size:11px;color:var(--text-sub);">背包已有 12 / 需交付 5</div>
+            </div>
+            <span class="pk-badge" style="color:#16A34A;border-color:#22C55E;background:rgba(34,197,94,0.14);">已齐备</span>
+          </div>
+          <div class="obj-row">
+            <div class="obj-icon">🫐</div>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:800;">文柚果</div>
+              <div style="font-size:11px;color:var(--text-sub);">背包已有 3 / 需交付 3</div>
+            </div>
+            <span class="pk-badge" style="color:#16A34A;border-color:#22C55E;background:rgba(34,197,94,0.14);">已齐备</span>
+          </div>
+          <button class="pk-btn pk-btn-red" id="btnSubmitDelivery">✔ 确认交付道具</button>
+        </div>
+      </div>
+
+      <!-- Main Capsule Dialogue Box -->
+      <div class="dlg-box-wrap">
+        <div class="dlg-speaker-tag">
+          <span class="pokeball-ico"></span>
+          <span id="dlgSpeaker">大木博士</span>
+          <span class="dlg-speaker-role" id="dlgRole">真新镇研究所</span>
+        </div>
+        <div class="dlg-main-box" id="dlgBox">
+          <div class="dlg-text" id="dlgText"></div>
+          <div class="dlg-next-tri" id="dlgTri"></div>
+        </div>
+      </div>
+
+      <!-- Right-side Choice Buttons -->
+      <div class="dlg-choices" id="dlgChoices"></div>
+
+      <div class="dlg-letterbox-bot">
+        <span style="font-size:11.5px;color:#94A3B8;font-weight:700;">[A / 左键] 继续对话</span>
+        <span style="font-size:11.5px;color:#94A3B8;font-weight:700;">POKÉMON MAINLINE DIALOGUE · 胶囊对话框 + 名字铭牌 + 跳动▼</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 2: QUEST JOURNAL -->
+    <!-- ================================================================ -->
+    <section class="view" id="view-journal">
+      <div class="journal-shell">
+        <div class="journal-topbar">
+          <div class="journal-tabs" id="journalTabs">
+            <button class="pk-tab active" data-jtab="active"><span><span class="pokeball-ico great"></span> 进行中 (4)</span></button>
+            <button class="pk-tab" data-jtab="completed"><span><span class="pokeball-ico"></span> 已完成 (2)</span></button>
+            <button class="pk-tab" data-jtab="failed"><span>⚠️ 已过期 (1)</span></button>
+          </div>
+          <div class="journal-actions">
+            <button class="pk-btn pk-btn-secondary" style="padding:6px 13px;font-size:12px;" onclick="switchView('guide')">📖 查看指南</button>
+            <button class="pk-icon-btn" title="切换常驻追踪器" onclick="switchView('hud')">🧭</button>
+            <button class="pk-icon-btn" title="字号设置">Aa</button>
+            <button class="pk-icon-btn" title="模组配置" onclick="switchView('spec')">⚙️</button>
+          </div>
+        </div>
+
+        <div class="journal-body">
+          <!-- Left Quest List Panel -->
+          <div class="pk-panel journal-list-col">
+            <div class="pk-panel-bar">
+              <div class="pk-panel-title"><span class="pokeball-ico"></span> 冒险手册</div>
+              <span style="font-size:11px;font-weight:800;opacity:0.9;">ARC-QUEST</span>
+            </div>
+            <div class="journal-list-inner">
+              <div class="pk-field">
+                <span>🔍</span>
+                <input type="text" id="questSearch" placeholder="搜索任务名称或任务组..." />
+              </div>
+              <div class="pk-scroll" style="flex:1;display:flex;flex-direction:column;gap:8px;padding-right:4px;" id="questListContainer"></div>
+            </div>
+          </div>
+
+          <!-- Right Quest Detail Panel -->
+          <div class="pk-panel" style="display:flex;flex-direction:column;min-height:0;">
+            <div class="pk-panel-bar theme-only">
+              <div class="pk-panel-title" id="detailBarTitle">🌟 冠军之路 · 主线章节</div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="pk-badge" style="background:rgba(255,255,255,0.2);color:#FFF;border-color:rgba(255,255,255,0.4);" id="detailStatusBadge">进行中</span>
+              </div>
+            </div>
+            <div class="journal-detail-inner pk-scroll" id="questDetailContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 3: COLLECTION / POKEDEX -->
+    <!-- ================================================================ -->
+    <section class="view" id="view-pokedex">
+      <div class="dex-shell">
+        <!-- Left Grid Panel -->
+        <div class="pk-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="pk-panel-bar">
+            <div class="pk-panel-title"><span class="pokeball-ico"></span> 洛托姆收集图鉴 · POKÉDEX</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;">
+              <span>已登记 9 / 12</span>
+            </div>
+          </div>
+          <div style="padding:10px 12px 0;display:flex;gap:8px;position:relative;z-index:2;">
+            <div class="pk-field" style="flex:1;">
+              <span>🔍</span>
+              <input type="text" id="dexSearch" placeholder="按编号、名称或生态群系筛选..." />
+            </div>
+            <button class="pk-btn pk-btn-secondary" style="padding:6px 12px;font-size:12px;" id="btnDexFilter">仅看已发现</button>
+          </div>
+          <div class="dex-grid pk-scroll" style="flex:1;position:relative;z-index:2;" id="dexGrid"></div>
+          <!-- Collection Reward Strip -->
+          <div class="dex-milestone-bar" style="position:relative;z-index:2;">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;margin-bottom:5px;">
+                <span>🏆 图鉴进度里程碑 · 75%</span>
+                <span style="color:var(--pk-red);">下一档：10 项解锁大师球×1</span>
+              </div>
+              <div class="pk-progress-wrap">
+                <span class="pk-hp-tag">DEX</span>
+                <div class="pk-progress"><div class="pk-progress-fill" style="width:75%;"></div></div>
+              </div>
+            </div>
+            <button class="pk-btn pk-btn-gold" id="btnClaimDex" style="padding:7px 14px;font-size:12px;">🎁 领取 8 项奖励</button>
+          </div>
+        </div>
+
+        <!-- Right Entry Detail Panel -->
+        <div class="pk-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="pk-panel-bar theme-only">
+            <div class="pk-panel-title" id="dexDetailHeader">No.025 皮卡丘</div>
+            <span class="pk-badge" style="background:rgba(255,255,255,0.22);color:#FFF;border-color:rgba(255,255,255,0.45);" id="dexDetailRarity">已收录</span>
+          </div>
+          <div class="pk-scroll" style="padding:18px;display:flex;flex-direction:column;gap:14px;flex:1;position:relative;z-index:2;" id="dexDetailBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 4: IN-GAME HUD (TRACKER, TOAST, SPLASH, MARKERS) -->
+    <!-- ================================================================ -->
+    <section class="view" id="view-hud">
+      <div class="hud-layer">
+        <!-- Screen Edge Directional Pointer -->
+        <div class="pk-edge-pointer">
+          <span style="color:var(--pk-yellow);font-size:13px;">◀</span>
+          <span class="pokeball-ico"></span>
+          <span>常磐道馆 · 148m</span>
+        </div>
+
+        <!-- In-world Waypoint Pin -->
+        <div class="pk-waypoint">
+          <div class="pin-ball"></div>
+          <div class="pin-dist">大木研究所 · 32m</div>
+        </div>
+
+        <!-- Center Quest Splash Banner -->
+        <div class="hud-splash" id="hudSplash">
+          <div class="splash-ribbon">
+            <div class="splash-kicker"><span class="pokeball-ico"></span> <span id="splashKicker">NEW QUEST STARTED</span></div>
+            <div class="splash-title" id="splashTitle">初次启程：收服第一只伙伴</div>
+          </div>
+        </div>
+
+        <!-- Left-Center Unified Notification Toast -->
+        <div class="hud-toast-slot">
+          <div class="pk-toast" id="hudToast">
+            <span class="pokeball-ico great" style="width:24px;height:24px;"></span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:11px;font-weight:900;color:var(--theme);letter-spacing:0.3px;" id="toastSub">目标进度更新 · 初次启程</div>
+              <div style="font-size:13.5px;font-weight:900;color:var(--text-main);margin-top:2px;" id="toastTitle">收集红白精灵球 (4 / 5)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right-Top Quest Tracker (CLASSIC / FOCUS / OVERVIEW) -->
+        <div class="pk-glass hud-tracker" id="hudTrackerBox">
+          <div class="tracker-head">
+            <div style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:900;">
+              <span class="pokeball-ico"></span>
+              <span>初次启程：道馆挑战</span>
+            </div>
+            <span style="font-size:10.5px;font-weight:800;color:var(--pk-yellow);" id="trackerModeBadge">CLASSIC</span>
+          </div>
+          <div class="tracker-body" id="trackerBody"></div>
+        </div>
+
+        <!-- Bottom HUD Demo Controls -->
+        <div class="hud-demo-dock">
+          <span style="font-size:11.5px;color:#94A3B8;font-weight:800;">追踪器布局:</span>
+          <button class="pk-btn pk-btn-primary" style="padding:5px 11px;font-size:11.5px;" onclick="setTrackerMode('CLASSIC')">经典</button>
+          <button class="pk-btn pk-btn-secondary" style="padding:5px 11px;font-size:11.5px;" onclick="setTrackerMode('FOCUS')">专注</button>
+          <button class="pk-btn pk-btn-secondary" style="padding:5px 11px;font-size:11.5px;" onclick="setTrackerMode('OVERVIEW')">总览</button>
+          <span style="width:1px;height:18px;background:rgba(255,255,255,0.2);"></span>
+          <button class="pk-btn pk-btn-red" style="padding:5px 11px;font-size:11.5px;" onclick="triggerToast()">🔔 触发左侧通知</button>
+          <button class="pk-btn pk-btn-gold" style="padding:5px 11px;font-size:11.5px;" onclick="triggerSplash()">✨ 触发任务横幅</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 5: POKE MART SHOP -->
+    <!-- ================================================================ -->
+    <section class="view" id="view-shop">
+      <div class="pk-panel shop-shell">
+        <div class="pk-panel-bar" style="background:linear-gradient(95deg, #1D4ED8 0%, #2563EB 65%, #0EA5E9 100%);">
+          <div class="pk-panel-title">
+            <span class="pokeball-ico great"></span>
+            <span>友好商店 · POKÉ MART</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="mart-coin-pill">₽ <span id="martCoins">14,800</span></div>
+            <button class="pk-btn pk-btn-secondary" style="padding:4px 11px;font-size:11.5px;" id="btnShopMode">切换：快捷商店</button>
+            <button class="pk-icon-btn" style="width:28px;height:28px;font-size:11px;" title="字号">Aa</button>
+          </div>
+        </div>
+
+        <div class="shop-body" id="shopBody">
+          <!-- Left Category Panel -->
+          <div class="shop-cats" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:11.5px;font-weight:900;color:var(--text-muted);padding:0 4px;">商品分类</div>
+            <div id="shopCatList" style="display:flex;flex-direction:column;gap:7px;"></div>
+            <div style="margin-top:auto;padding:10px;border-radius:10px;background:var(--bg-panel-2);border:2px dashed var(--border-soft);font-size:11.5px;color:var(--text-sub);line-height:1.5;">
+              <strong style="color:var(--pk-red);">商店特惠：</strong><br>一次购买 10 颗精灵球赠送 1 颗纪念球！
+            </div>
+          </div>
+
+          <!-- Right Trade List -->
+          <div style="display:flex;flex-direction:column;gap:10px;min-height:0;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="pk-field" style="flex:1;">
+                <span>🔍</span>
+                <input type="text" id="shopSearch" placeholder="搜索道具名称、效果..." />
+              </div>
+              <span class="pk-badge" id="shopCountBadge">共 5 件商品</span>
+            </div>
+            <div class="pk-scroll" style="flex:1;display:flex;flex-direction:column;gap:8px;padding-right:4px;" id="shopList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 6: GACHA SCREEN -->
+    <!-- ================================================================ -->
+    <section class="view" id="view-gacha">
+      <div class="pk-panel gacha-shell">
+        <div class="pk-panel-bar" style="background:linear-gradient(95deg, #E3350D 0%, #D97706 55%, #7E22CE 100%);">
+          <div class="pk-panel-title"><span class="pokeball-ico master"></span> 宝可梦中心 · 精灵球扭蛋机</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="mart-coin-pill">🎫 扭蛋券 × <span id="gachaTickets">12</span></span>
+            <span style="font-size:11.5px;font-weight:800;">保底计数：7 / 10</span>
+          </div>
+        </div>
+
+        <div style="padding:18px 22px;display:flex;flex-direction:column;gap:16px;flex:1;min-height:0;position:relative;z-index:2;">
+          <!-- Roller -->
+          <div class="roller-viewport">
+            <div class="roller-needle"></div>
+            <div class="roller-track" id="rollerTrack"></div>
+          </div>
+
+          <!-- Draw Actions -->
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+            <button class="pk-btn pk-btn-primary" id="btnSpin1" style="min-width:170px;padding:11px 22px;font-size:14px;">
+              <span class="pokeball-ico"></span> 投入 1 枚扭蛋
+            </button>
+            <button class="pk-btn pk-btn-gold" id="btnSpin10" style="min-width:190px;padding:11px 22px;font-size:14px;">
+              <span class="pokeball-ico ultra"></span> 十连扭蛋（保底金球）
+            </button>
+          </div>
+
+          <!-- Preview Pool -->
+          <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:13px;font-weight:900;">奖池内容预览</span>
+              <span style="font-size:11.5px;color:var(--text-sub);font-weight:700;">🟣 大师 2% · 🟡 高级 12% · 🔵 超级 30% · 🔴 普通 56%</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:10px;" id="gachaPoolGrid"></div>
+          </div>
+        </div>
+
+        <!-- Gacha Result Overlay -->
+        <div class="gacha-modal" id="gachaModal">
+          <div class="pk-panel" style="width:420px;text-align:center;">
+            <div class="pk-panel-bar" id="gachaResBar">
+              <div class="pk-panel-title">✨ 扭蛋开启成功！</div>
+            </div>
+            <div style="padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:2;">
+              <div style="font-size:56px;" id="gachaResIcon">🟣</div>
+              <span class="pk-badge" id="gachaResRarity">传说 · MASTER</span>
+              <div style="font-size:20px;font-weight:900;" id="gachaResName">大师球 × 1</div>
+              <div style="font-size:12.5px;color:var(--text-sub);" id="gachaResDesc">百分百收服野生宝可梦的最高性能精灵球！</div>
+              <button class="pk-btn pk-btn-red" style="margin-top:8px;min-width:140px;" id="btnCloseGacha">收入背包</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 7: TRAINER GUIDE -->
+    <!-- ================================================================ -->
+    <section class="view" id="view-guide">
+      <div class="guide-shell">
+        <!-- Left Guide List -->
+        <div class="pk-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="pk-panel-bar">
+            <div class="pk-panel-title">📖 训练家指南</div>
+            <span style="font-size:11px;font-weight:800;">GUIDE</span>
+          </div>
+          <div style="padding:12px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;position:relative;z-index:2;">
+            <div class="pk-field">
+              <span>🔍</span>
+              <input type="text" placeholder="搜索攻略或机制..." />
+            </div>
+            <div id="guideList" class="pk-scroll" style="display:flex;flex-direction:column;gap:7px;flex:1;"></div>
+          </div>
+        </div>
+
+        <!-- Right Guide Reader -->
+        <div class="pk-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="pk-panel-bar theme-only">
+            <div class="pk-panel-title" id="guideReaderTitle">如何高效收服稀有宝可梦</div>
+            <span style="font-size:11.5px;font-weight:800;" id="guidePageNum">第 1 / 2 页</span>
+          </div>
+          <div style="padding:18px 22px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;position:relative;z-index:2;">
+            <div class="guide-figure" id="guideFigure">
+              <div style="font-size:48px;">🎯</div>
+              <div>
+                <div style="font-size:16px;font-weight:900;">捕捉判定与状态加成</div>
+                <div style="font-size:12.5px;opacity:0.9;margin-top:4px;">先削弱目标 HP 至红血区间，并施加睡眠/麻痹状态可显著提高捕获率。</div>
+              </div>
+            </div>
+            <div id="guideReaderBody" style="font-size:14px;line-height:1.8;color:var(--text-main);font-weight:600;flex:1;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:2px dashed var(--border-soft);">
+              <button class="pk-btn pk-btn-secondary" id="btnGuidePrev">◀ 上一页</button>
+              <span class="pk-badge">提示：可在配置中独立调节指南字号</span>
+              <button class="pk-btn pk-btn-primary" id="btnGuideNext">下一页 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 8: CONFIG & HUDSTYLERENDERER SPEC -->
+    <!-- ================================================================ -->
+    <section class="view" id="view-spec">
+      <div class="spec-shell">
+        <!-- Simulated ArcQuestModConfigScreen -->
+        <div class="pk-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="pk-panel-bar">
+            <div class="pk-panel-title">⚙️ Arc Quest 模组配置</div>
+            <span style="font-size:11px;font-weight:800;">通用 · APPEARANCE</span>
+          </div>
+          <div class="pk-scroll" style="padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;position:relative;z-index:2;">
+            <div class="config-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:900;">HUD 美术风格</div>
+                <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">立即切换所有 ArcQ 界面皮肤并写入配置</div>
+              </div>
+              <button class="pk-btn pk-btn-red" id="btnCycleStyle" style="min-width:128px;">POKEMON</button>
+            </div>
+            <div class="config-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:900;">任务追踪器布局</div>
+                <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">拖拽位置、等比缩放与经典/专注/总览样式</div>
+              </div>
+              <button class="pk-btn pk-btn-secondary" onclick="switchView('hud')">编辑</button>
+            </div>
+            <div class="config-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:900;">界面字号覆盖 (Aa)</div>
+                <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">独立调节日志、教程、对话与商店文字比例</div>
+              </div>
+              <button class="pk-btn pk-btn-secondary">100%</button>
+            </div>
+            <div class="config-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:900;">左侧统一通知开关</div>
+                <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">控制任务接取、阶段推进与图鉴发现提示</div>
+              </div>
+              <button class="pk-btn pk-btn-primary">已开启</button>
+            </div>
+            <div style="margin-top:auto;display:flex;justify-content:space-between;padding-top:10px;border-top:2px dashed var(--border-soft);">
+              <button class="pk-btn pk-btn-danger">重置当前页</button>
+              <button class="pk-btn pk-btn-primary">完成</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HudStyleRenderer Primitive Matrix -->
+        <div class="pk-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="pk-panel-bar theme-only">
+            <div class="pk-panel-title">🎨 HudStyleRenderer 基础图元对照</div>
+            <span style="font-size:11px;font-weight:800;">9 个标准接口</span>
+          </div>
+          <div class="pk-scroll" style="padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;position:relative;z-index:2;">
+            <div>
+              <div style="font-size:11.5px;font-weight:900;color:var(--text-muted);margin-bottom:6px;">button() · PRIMARY / SECONDARY / DANGER / DISABLED</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="pk-btn pk-btn-primary">主操作</button>
+                <button class="pk-btn pk-btn-secondary">次操作</button>
+                <button class="pk-btn pk-btn-danger">危险操作</button>
+                <button class="pk-btn pk-btn-primary" disabled>禁用状态</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:11.5px;font-weight:900;color:var(--text-muted);margin-bottom:6px;">card() · 默认 / 悬停 / 选中态</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="pk-card"><div style="font-size:12.5px;font-weight:800;">未选中卡片</div><div class="subtext" style="font-size:11px;color:var(--text-sub);">浅边 + 悬停主题色右移</div></div>
+                <div class="pk-card selected"><div style="font-size:12.5px;font-weight:800;">已选中卡片</div><div class="subtext" style="font-size:11px;">深炭底 + 左侧主题粗条</div></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:11.5px;font-weight:900;color:var(--text-muted);margin-bottom:6px;">field() · 胶囊输入框（聚焦态）</div>
+              <div class="pk-field focused"><span>🔍</span><input value="皮卡丘 · 焦点外圈高亮" readonly /></div>
+            </div>
+
+            <div>
+              <div style="font-size:11.5px;font-weight:900;color:var(--text-muted);margin-bottom:6px;">progress() · 宝可梦 HP 条分段色 & 主题色</div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="pk-progress-wrap"><span class="pk-hp-tag">HP</span><div class="pk-progress"><div class="pk-progress-fill" style="width:82%;"></div></div><span style="font-size:11px;font-weight:800;width:32px;">82%</span></div>
+                <div class="pk-progress-wrap"><span class="pk-hp-tag">HP</span><div class="pk-progress"><div class="pk-progress-fill mid" style="width:45%;"></div></div><span style="font-size:11px;font-weight:800;width:32px;">45%</span></div>
+                <div class="pk-progress-wrap"><span class="pk-hp-tag">HP</span><div class="pk-progress"><div class="pk-progress-fill low" style="width:18%;"></div></div><span style="font-size:11px;font-weight:800;width:32px;">18%</span></div>
+                <div class="pk-progress-wrap"><span class="pk-hp-tag">XP</span><div class="pk-progress"><div class="pk-progress-fill theme-fill" style="width:66%;"></div></div><span style="font-size:11px;font-weight:800;width:32px;">66%</span></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:11.5px;font-weight:900;color:var(--text-muted);margin-bottom:6px;">glassAccentPanel() + marker()</div>
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div class="pk-glass pk-glass-accent" style="flex:1;padding:10px 12px;font-size:12px;font-weight:700;">
+                  半透明磨砂层，用于场景追踪器、对话与通知卡片
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="pin-ball" style="margin-bottom:8px;"></div>
+                  <span class="pokeball-ico" style="width:22px;height:22px;" title="精灵球"></span>
+                  <span class="pokeball-ico great" style="width:22px;height:22px;" title="超级球"></span>
+                  <span class="pokeball-ico ultra" style="width:22px;height:22px;" title="高级球"></span>
+                  <span class="pokeball-ico master" style="width:22px;height:22px;" title="大师球"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="design-notes">
+    <div><strong>设计对齐说明：</strong> 所有组件严格对应 <code>HudStyleRenderer</code>（panel / glassPanel / card / field / button / progress / marker）与 <code>HudArtStyle.POKEMON</code> 扩展边界，不改动原有命中区与布局协议。</div>
+    <div><strong>双配色对比：</strong> 可在右上角一键切换 <strong>正作明朗白</strong>（剑盾/朱紫白底深字，需在 <code>HudDraw.textInk</code> 映射亮灰字为深炭色）与 <strong>洛托姆暗夜</strong>（深蓝底白字，零侵入兼容原富文本颜色）。</div>
+  </div>
+</main>
+
+<script>
+/* ==================== NAVIGATION & GLOBAL CONTROLS ==================== */
+const stage = document.getElementById('stage');
+const navBtns = document.querySelectorAll('.nav-btn');
+const views = document.querySelectorAll('.view');
+
+function switchView(name) {
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  views.forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  stage.classList.toggle('view-dialogue-active', name === 'dialogue');
+}
+navBtns.forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+// Day / Night mode
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.toggle('mode-night', btn.dataset.mode === 'night');
+  });
+});
+
+// Panel background style
+document.querySelectorAll('[data-panel]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-panel]').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.remove('panel-clean', 'panel-dots', 'panel-grid', 'panel-split');
+    document.body.classList.add('panel-' + btn.dataset.panel);
+  });
+});
+
+// Stage backdrop
+document.querySelectorAll('[data-bg]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-bg]').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    stage.classList.remove('bg-day', 'bg-night', 'bg-soft');
+    stage.classList.add('bg-' + btn.dataset.bg);
+  });
+});
+
+// Theme color swatches
+document.querySelectorAll('.swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+    sw.classList.add('active');
+    document.documentElement.style.setProperty('--theme', sw.dataset.color);
+    document.documentElement.style.setProperty('--theme-rgb', sw.dataset.rgb);
+  });
+});
+
+/* ==================== 1. DIALOGUE ENGINE ==================== */
+const dlgNodes = {
+  start: {
+    speaker: '大木博士',
+    role: '真新镇研究所',
+    text: '欢迎来到充满奇遇的方块关都地区！\n你的【洛托姆图鉴】已经同步完毕，准备去收服第一只伙伴了吗？',
+    choices: [
+      { label: '我已经准备好了，领取精灵球！', next: 'balls' },
+      { label: '先带我去友好商店看看补给', next: 'mart' },
+      { label: '稍等，我想先翻看图鉴记录', next: 'dex', cooldown: '冷却 12s' }
+    ]
+  },
+  balls: {
+    speaker: '大木博士',
+    role: '真新镇研究所',
+    text: '很有干劲嘛！这 5 颗【红白精灵球】和【伤药】就交给你了。\n在草丛中遇到野生宝可梦时，别忘了先削弱它的体力再投球哦！',
+    choices: [
+      { label: '打开任务日志查看下一步目标', action: () => switchView('journal') },
+      { label: '返回刚才的话题', next: 'start' }
+    ]
+  },
+  mart: {
+    speaker: '大木博士',
+    role: '真新镇研究所',
+    text: '明智的准备！蓝顶的友好商店就在常磐市北口，那里有精灵球、解毒药以及各种技能学习器。',
+    choices: [
+      { label: '直接前往友好商店预览', action: () => switchView('shop') },
+      { label: '返回刚才的话题', next: 'start' }
+    ]
+  },
+  dex: {
+    speaker: '大木博士',
+    role: '真新镇研究所',
+    text: '每当你发现或收服新的伙伴，图鉴都会自动登记并累计研究里程碑奖励！',
+    choices: [
+      { label: '打开洛托姆图鉴预览', action: () => switchView('pokedex') },
+      { label: '返回刚才的话题', next: 'start' }
+    ]
+  }
+};
+
+let currentDlgKey = 'start';
+let typeTimer = null;
+let fullRawText = '';
+let typedIndex = 0;
+const dlgHistory = [];
+
+const dlgSpeakerEl = document.getElementById('dlgSpeaker');
+const dlgRoleEl = document.getElementById('dlgRole');
+const dlgTextEl = document.getElementById('dlgText');
+const dlgChoicesEl = document.getElementById('dlgChoices');
+const dlgTriEl = document.getElementById('dlgTri');
+const dlgHistoryList = document.getElementById('dlgHistoryList');
+
+function formatHighlight(str) {
+  return str.replace(/【([^】]+)】/g, '<span class="hl">【$1】</span>');
+}
+
+function renderDialogue(key) {
+  currentDlgKey = key;
+  const node = dlgNodes[key];
+  dlgSpeakerEl.textContent = node.speaker;
+  dlgRoleEl.textContent = node.role;
+  fullRawText = node.text;
+  typedIndex = 0;
+  dlgTextEl.innerHTML = '';
+  dlgChoicesEl.innerHTML = '';
+  dlgTriEl.style.display = 'none';
+
+  if (!dlgHistory.length || dlgHistory[dlgHistory.length - 1].text !== node.text) {
+    dlgHistory.push({ speaker: node.speaker, text: node.text });
+    renderDlgHistory();
+  }
+
+  clearInterval(typeTimer);
+  typeTimer = setInterval(() => {
+    typedIndex += 2;
+    if (typedIndex >= fullRawText.length) {
+      finishTypewriter();
+    } else {
+      dlgTextEl.textContent = fullRawText.slice(0, typedIndex);
+    }
+  }, 24);
+}
+
+function finishTypewriter() {
+  clearInterval(typeTimer);
+  typeTimer = null;
+  dlgTextEl.innerHTML = formatHighlight(fullRawText);
+  dlgTriEl.style.display = 'block';
+  const node = dlgNodes[currentDlgKey];
+  dlgChoicesEl.innerHTML = '';
+  node.choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'dlg-choice-btn';
+    btn.innerHTML = `<span class="arrow"></span><span>${ch.label}</span>${ch.cooldown ? `<span class="cd-tag">${ch.cooldown}</span>` : ''}`;
+    btn.addEventListener('click', () => {
+      if (ch.action) ch.action();
+      else renderDialogue(ch.next);
+    });
+    dlgChoicesEl.appendChild(btn);
+  });
+}
+
+function renderDlgHistory() {
+  dlgHistoryList.innerHTML = dlgHistory.map(item => `
+    <div class="pk-card" style="cursor:default;">
+      <div style="font-size:11.5px;font-weight:900;color:var(--pk-red);">${item.speaker}</div>
+      <div style="font-size:12.5px;margin-top:3px;line-height:1.5;">${item.text.replace(/\n/g, '<br>')}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('dlgBox').addEventListener('click', () => {
+  if (typeTimer) finishTypewriter();
+});
+document.getElementById('btnReplayDlg').addEventListener('click', () => renderDialogue('start'));
+document.getElementById('btnToggleHistory').addEventListener('click', () => {
+  document.getElementById('dlgHistoryDrawer').classList.toggle('open');
+});
+document.getElementById('btnCloseHistory').addEventListener('click', () => {
+  document.getElementById('dlgHistoryDrawer').classList.remove('open');
+});
+document.getElementById('btnToggleDelivery').addEventListener('click', () => {
+  document.getElementById('dlgDeliveryPop').classList.toggle('open');
+});
+document.getElementById('btnCloseDelivery').addEventListener('click', () => {
+  document.getElementById('dlgDeliveryPop').classList.remove('open');
+});
+document.getElementById('btnSubmitDelivery').addEventListener('click', () => {
+  const pop = document.getElementById('dlgDeliveryPop');
+  pop.classList.remove('open');
+  renderDialogue('balls');
+});
+renderDialogue('start');
+
+/* ==================== 2. QUEST JOURNAL ==================== */
+const questData = {
+  active: [
+    {
+      group: '冠军之路 · 主线',
+      items: [
+        {
+          id: 'q1', title: '初次启程：道馆挑战', phase: '阶段 2/3 · 前往深灰道馆', pct: 68, tracked: true,
+          desc: '完成大木博士的基础补给测试后，沿着 1 号道路穿过常磐森林，挑战深灰道馆馆主小刚并赢取灰色徽章。',
+          objectives: [
+            { icon: '🔴', name: '准备红白精灵球补给', cur: 5, max: 5, done: true },
+            { icon: '🌲', name: '穿越常磐森林并击败 3 名短裤小子', cur: 2, max: 3, done: false },
+            { icon: '🪨', name: '挑战深灰道馆并取得灰色徽章', cur: 0, max: 1, done: false }
+          ],
+          rewards: [
+            { icon: '🏅', name: '灰色徽章', count: '×1' },
+            { icon: '🔵', name: '超级球', count: '×5' },
+            { icon: '💿', name: 'TM39 岩石封锁', count: '×1' },
+            { icon: '💰', name: '联盟币', count: '₽2,400' }
+          ],
+          story: '从真新镇踏出第一步的那一刻起，背包里的红白球仿佛也在微微震动。常磐森林深处传来皮卡丘的叫声……'
+        },
+        {
+          id: 'q2', title: '失踪的树果货车', phase: '阶段 1/2 · 搜寻线索', pct: 40, tracked: false,
+          desc: '友好商店运送文柚果的货车在 2 号道路失联，调查沿途掉落的果核并找到幕后捣蛋的野生猴怪。',
+          objectives: [
+            { icon: '🫐', name: '拾取散落的文柚果', cur: 4, max: 6, done: false },
+            { icon: '🐾', name: '追踪林间脚印坐标', cur: 0, max: 1, done: false }
+          ],
+          rewards: [
+            { icon: '🧪', name: '好伤药', count: '×4' },
+            { icon: '💰', name: '联盟币', count: '₽1,200' }
+          ],
+          story: '车轮印在林荫道拐弯处戛然而止，只留下一串啃了一半的树果皮。'
+        }
+      ]
+    },
+    {
+      group: '研究所委托 · 支线',
+      items: [
+        {
+          id: 'q3', title: '雷电生态观测', phase: '并行目标 · 收集样本', pct: 75, tracked: false,
+          desc: '在发电厂周边观测电属性宝可梦并采集充能石碎片，协助研究所升级洛托姆模块。',
+          objectives: [
+            { icon: '⚡', name: '目击皮卡丘或小磁怪', cur: 3, max: 3, done: true },
+            { icon: '🔋', name: '收集雷之石碎片', cur: 3, max: 5, done: false }
+          ],
+          rewards: [
+            { icon: '⚡', name: '雷之石', count: '×1' },
+            { icon: '🎫', name: '扭蛋券', count: '×2' }
+          ],
+          story: '空气中弥漫着细微的静电噼啪声，洛托姆手机的天线指向东北方的废弃电站。'
+        },
+        {
+          id: 'q4', title: '关都生态收集图鉴', phase: '长期收集 · 9/12', pct: 75, tracked: false,
+          desc: '探索草原、森林与矿洞，记录关都地区的代表性宝可梦，每达成阶段里程碑可领取丰厚报酬。',
+          objectives: [
+            { icon: '📱', name: '图鉴登记总数达到 12 种', cur: 9, max: 12, done: false }
+          ],
+          rewards: [
+            { icon: '🟣', name: '大师球', count: '×1' },
+            { icon: '🍬', name: '神奇糖果', count: '×5' }
+          ],
+          story: '收集图鉴是每一位训练家的浪漫，每一条记录都将写入真新镇档案。'
+        }
+      ]
+    }
+  ],
+  completed: [
+    {
+      group: '序章 · 已归档',
+      items: [
+        {
+          id: 'c1', title: '命运的初次邂逅', phase: '已完成', pct: 100, tracked: false,
+          desc: '在大木博士的研究所挑选了你的最初伙伴，并完成了第一次友情对战。',
+          objectives: [{ icon: '✨', name: '选择最初的伙伴', cur: 1, max: 1, done: true }],
+          rewards: [{ icon: '🔴', name: '红白精灵球', count: '×5' }],
+          story: '“去吧！我的伙伴！”你和它之间的羁绊从今天正式开始。'
+        },
+        {
+          id: 'c2', title: '友好商店的新手包裹', phase: '已完成', pct: 100, tracked: false,
+          desc: '帮常磐市店员将包裹安全送回大木研究所。',
+          objectives: [{ icon: '📦', name: '交付大木博士的包裹', cur: 1, max: 1, done: true }],
+          rewards: [{ icon: '📱', name: '洛托姆图鉴', count: '×1' }],
+          story: '包裹里装着最新一代精灵球研究原型机。'
+        }
+      ]
+    }
+  ],
+  failed: [
+    {
+      group: '限时挑战',
+      items: [
+        {
+          id: 'f1', title: '夜幕下的幽灵塔巡逻', phase: '已超时', pct: 33, tracked: false,
+          desc: '未能在午夜钟声敲响前驱散紫苑镇宝可梦塔内的异常雾气。',
+          objectives: [{ icon: '👻', name: '在时限内点燃 3 座安抚香炉', cur: 1, max: 3, done: false }],
+          rewards: [{ icon: '🔮', name: '诅咒之符', count: '×1' }],
+          story: '雾气重新笼罩了高塔，不过明晚你仍可以重新接取该委托。'
+        }
+      ]
+    }
+  ]
+};
+
+let currentJTab = 'active';
+let selectedQuestId = 'q1';
+let detailSubTab = 'obj';
+const collapsedGroups = new Set();
+
+function findQuestById(id) {
+  for (const tab of Object.values(questData)) {
+    for (const g of tab) {
+      const found = g.items.find(i => i.id === id);
+      if (found) return { group: g.group, quest: found };
+    }
+  }
+  return null;
+}
+
+function renderQuestList() {
+  const query = document.getElementById('questSearch').value.trim().toLowerCase();
+  const container = document.getElementById('questListContainer');
+  const groups = questData[currentJTab];
+  let html = '';
+
+  groups.forEach(g => {
+    const filtered = g.items.filter(q =>
+      q.title.toLowerCase().includes(query) || g.group.toLowerCase().includes(query)
+    );
+    if (!filtered.length) return;
+    const isClosed = collapsedGroups.has(g.group);
+    html += `
+      <div class="group-header" onclick="toggleGroup('${g.group}')">
+        <span>${isClosed ? '▶' : '▼'} ${g.group}</span>
+        <span class="group-count">${filtered.length}</span>
+      </div>
+    `;
+    if (!isClosed) {
+      filtered.forEach(q => {
+        const sel = q.id === selectedQuestId ? 'selected' : '';
+        html += `
+          <div class="pk-card ${sel}" onclick="selectQuest('${q.id}')">
+            <div class="quest-row-title">
+              <span>${q.tracked ? '📌 ' : ''}${q.title}</span>
+              <span style="font-size:11px;font-weight:900;opacity:0.85;">${q.pct}%</span>
+            </div>
+            <div class="quest-row-sub subtext">${q.phase}</div>
+            <div class="pk-progress" style="height:6px;margin-top:6px;">
+              <div class="pk-progress-fill ${q.pct === 100 ? '' : 'theme-fill'}" style="width:${q.pct}%;"></div>
+            </div>
+          </div>
+        `;
+      });
+    }
+  });
+  container.innerHTML = html || `<div style="text-align:center;color:var(--text-muted);padding:26px 8px;font-size:12.5px;font-weight:700;">未找到匹配的任务</div>`;
+}
+
+function toggleGroup(name) {
+  if (collapsedGroups.has(name)) collapsedGroups.delete(name);
+  else collapsedGroups.add(name);
+  renderQuestList();
+}
+
+function selectQuest(id) {
+  selectedQuestId = id;
+  renderQuestList();
+  renderQuestDetail();
+}
+
+function renderQuestDetail() {
+  const res = findQuestById(selectedQuestId);
+  if (!res) return;
+  const { group, quest } = res;
+  document.getElementById('detailBarTitle').textContent = `${group} · ${quest.title}`;
+  document.getElementById('detailStatusBadge').textContent =
+    currentJTab === 'active' ? '进行中' : currentJTab === 'completed' ? '已完成' : '已过期';
+
+  const container = document.getElementById('questDetailContainer');
+  let tabContent = '';
+  if (detailSubTab === 'obj') {
+    tabContent = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${quest.objectives.map(o => `
+          <div class="obj-row ${o.done ? 'done' : ''}">
+            <div class="obj-icon">${o.icon}</div>
+            <div style="flex:1;">
+              <div style="font-size:13.5px;font-weight:800;">${o.name}</div>
+              <div class="pk-progress" style="height:7px;margin-top:5px;">
+                <div class="pk-progress-fill ${o.done ? '' : 'theme-fill'}" style="width:${Math.round(o.cur / o.max * 100)}%;"></div>
+              </div>
+            </div>
+            <span class="pk-badge">${o.done ? '✔ 完成' : `${o.cur} / ${o.max}`}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:900;color:var(--text-muted);margin-bottom:8px;">完成奖励</div>
+        <div class="reward-grid">
+          ${quest.rewards.map(r => `
+            <div class="reward-slot">
+              <div class="ico">${r.icon}</div>
+              <div class="nm">${r.name}</div>
+              <div class="ct">${r.count}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } else if (detailSubTab === 'story') {
+    tabContent = `
+      <div class="pk-card" style="cursor:default;padding:16px;line-height:1.8;font-size:13.5px;font-weight:600;">
+        <div style="font-size:12px;font-weight:900;color:var(--pk-red);margin-bottom:6px;">📜 冒险手记</div>
+        ${quest.story}
+      </div>
+    `;
+  } else {
+    tabContent = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="pk-card" style="cursor:default;"><strong>阶段 1：</strong> 在真新镇研究所接取任务 <span class="pk-badge" style="float:right;">已达成</span></div>
+        <div class="pk-card" style="cursor:default;"><strong>阶段 2：</strong> ${quest.phase} <span class="pk-badge" style="float:right;">当前</span></div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div style="font-size:20px;font-weight:900;color:var(--text-main);">${quest.title}</div>
+        <div style="font-size:12.5px;color:var(--text-sub);margin-top:4px;line-height:1.6;">${quest.desc}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;">
+        <button class="pk-btn ${quest.tracked ? 'pk-btn-gold' : 'pk-btn-primary'}" onclick="toggleTrackQuest('${quest.id}')">
+          ${quest.tracked ? '📌 已追踪' : '📍 设为追踪'}
+        </button>
+      </div>
+    </div>
+    <div class="pk-progress-wrap">
+      <span class="pk-hp-tag">进度</span>
+      <div class="pk-progress"><div class="pk-progress-fill ${quest.pct === 100 ? '' : 'theme-fill'}" style="width:${quest.pct}%;"></div></div>
+      <span style="font-size:12px;font-weight:900;">${quest.pct}%</span>
+    </div>
+    <div class="detail-subtabs">
+      <button class="subtab-pill ${detailSubTab === 'obj' ? 'active' : ''}" onclick="setDetailSubTab('obj')">目标与奖励</button>
+      <button class="subtab-pill ${detailSubTab === 'story' ? 'active' : ''}" onclick="setDetailSubTab('story')">剧情手记</button>
+      <button class="subtab-pill ${detailSubTab === 'hist' ? 'active' : ''}" onclick="setDetailSubTab('hist')">阶段历程</button>
+    </div>
+    ${tabContent}
+  `;
+}
+
+function setDetailSubTab(t) { detailSubTab = t; renderQuestDetail(); }
+function toggleTrackQuest(id) {
+  Object.values(questData).flat().forEach(g => g.items.forEach(q => q.tracked = (q.id === id)));
+  renderQuestList();
+  renderQuestDetail();
+}
+
+document.querySelectorAll('[data-jtab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-jtab]').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    currentJTab = btn.dataset.jtab;
+    const first = questData[currentJTab][0]?.items[0];
+    if (first) selectedQuestId = first.id;
+    renderQuestList();
+    renderQuestDetail();
+  });
+});
+document.getElementById('questSearch').addEventListener('input', renderQuestList);
+renderQuestList();
+renderQuestDetail();
+
+/* ==================== 3. POKEDEX COLLECTION ==================== */
+const dexEntries = [
+  { no: '001', name: '妙蛙种子', icon: '🌱', type: '草 / 毒', biome: '繁花森林', found: true, note: '背上的种子随着成长而吸收阳光，是新人训练家最可靠的伙伴之一。', count: 3 },
+  { no: '004', name: '小火龙', icon: '🔥', type: '火', biome: '恶地高原', found: true, note: '尾巴上的火焰代表生命力，开心时会欢快地摇曳。', count: 2 },
+  { no: '007', name: '杰尼龟', icon: '💧', type: '水', biome: '暖水海岸', found: true, note: '缩进圆滑的甲壳后能以极快速度在河道游动。', count: 4 },
+  { no: '025', name: '皮卡丘', icon: '⚡', type: '电', biome: '常磐森林', found: true, note: '双颊的电气囊会储存电力，在夜晚的森林里格外醒目。', count: 6 },
+  { no: '039', name: '胖丁', icon: '🎤', type: '一般 / 妖精', biome: '樱花树林', found: true, note: '会唱出令人安心入睡的摇篮曲。', count: 1 },
+  { no: '052', name: '喵喵', icon: '🪙', type: '一般', biome: '平原村庄', found: true, note: '喜爱发光的金币，常在夜间漫步于村落屋顶。', count: 5 },
+  { no: '094', name: '耿鬼', icon: '👻', type: '幽灵 / 毒', biome: '黑森林·夜', found: true, note: '会藏进旅行者的影子里恶作剧，周围气温会骤降。', count: 1 },
+  { no: '133', name: '伊布', icon: '🦊', type: '一般', biome: '向日葵平原', found: true, note: '基因极不稳定，能根据环境与进化石演化出多种形态。', count: 2 },
+  { no: '143', name: '卡比兽', icon: '😴', type: '一般', biome: '草甸山谷', found: true, note: '每天吃下 400 公斤树果就会心满意足地睡去。', count: 1 },
+  { no: '144', name: '急冻鸟', icon: '❄️', type: '冰 / 飞行', biome: '冰刺平原', found: false, note: '？？？尚未发现，请前往极寒冰峰探索。', count: 0 },
+  { no: '149', name: '快龙', icon: '🐉', type: '龙 / 飞行', biome: '海洋上空', found: false, note: '？？？尚未发现，据说会在暴风雨中引导迷航船只。', count: 0 },
+  { no: '150', name: '超梦', icon: '🔮', type: '超能力', biome: '未知洞窟', found: false, note: '？？？尚未发现，华蓝洞窟深处传出强烈念力波动。', count: 0 }
+];
+
+let selectedDexNo = '025';
+let dexOnlyFound = false;
+
+function renderDex() {
+  const q = document.getElementById('dexSearch').value.trim().toLowerCase();
+  const grid = document.getElementById('dexGrid');
+  const list = dexEntries.filter(e =>
+    (!dexOnlyFound || e.found) &&
+    (e.name.toLowerCase().includes(q) || e.no.includes(q) || e.biome.toLowerCase().includes(q))
+  );
+  grid.innerHTML = list.map(e => `
+    <div class="dex-slot ${e.found ? '' : 'unknown'} ${e.no === selectedDexNo ? 'selected' : ''}" onclick="selectDex('${e.no}')">
+      <span class="dex-no">#${e.no}</span>
+      ${e.found ? '<span class="pokeball-ico dex-caught" style="width:15px;height:15px;"></span>' : ''}
+      <div class="dex-emoji">${e.icon}</div>
+      <div class="dex-name">${e.found ? e.name : '？？？'}</div>
+    </div>
+  `).join('');
+
+  const cur = dexEntries.find(e => e.no === selectedDexNo) || dexEntries[0];
+  document.getElementById('dexDetailHeader').textContent = `No.${cur.no} ${cur.found ? cur.name : '未发现条目'}`;
+  document.getElementById('dexDetailRarity').textContent = cur.found ? '已收录' : '未发现';
+  document.getElementById('dexDetailBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:18px;padding:16px;border-radius:14px;background:var(--bg-card);border:2.5px solid var(--border-soft);">
+      <div style="width:94px;height:94px;border-radius:16px;background:var(--bg-panel-2);border:2.5px solid var(--border-outer);display:flex;align-items:center;justify-content:center;font-size:52px;${cur.found ? '' : 'filter:brightness(0) opacity(0.32);'}">
+        ${cur.icon}
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:12px;font-weight:900;color:var(--pk-red);">关都图鉴 No.${cur.no}</div>
+        <div style="font-size:22px;font-weight:900;margin:2px 0 6px;">${cur.found ? cur.name : '？？？？'}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="pk-badge">属性：${cur.found ? cur.type : '未知'}</span>
+          <span class="pk-badge">栖息地：${cur.biome}</span>
+        </div>
+      </div>
+    </div>
+    <div class="pk-card" style="cursor:default;">
+      <div style="font-size:11.5px;font-weight:900;color:var(--text-muted);margin-bottom:5px;">图鉴说明</div>
+      <div style="font-size:13.5px;line-height:1.7;font-weight:600;">${cur.note}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="pk-card" style="cursor:default;">
+        <div style="font-size:11px;color:var(--text-muted);font-weight:800;">累计发现次数</div>
+        <div style="font-size:20px;font-weight:900;margin-top:4px;color:var(--theme);">${cur.count} 次</div>
+      </div>
+      <div class="pk-card" style="cursor:default;">
+        <div style="font-size:11px;color:var(--text-muted);font-weight:800;">追踪状态</div>
+        <div style="margin-top:6px;">
+          <button class="pk-btn pk-btn-primary" style="padding:5px 12px;font-size:11.5px;">📍 设为优先追踪</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function selectDex(no) { selectedDexNo = no; renderDex(); }
+document.getElementById('dexSearch').addEventListener('input', renderDex);
+document.getElementById('btnDexFilter').addEventListener('click', (e) => {
+  dexOnlyFound = !dexOnlyFound;
+  e.target.textContent = dexOnlyFound ? '显示全部' : '仅看已发现';
+  renderDex();
+});
+document.getElementById('btnClaimDex').addEventListener('click', (e) => {
+  e.target.textContent = '✔ 已领取 超级球×5';
+  e.target.disabled = true;
+});
+renderDex();
+
+/* ==================== 4. HUD TRACKER / TOAST / SPLASH ==================== */
+function setTrackerMode(mode) {
+  document.getElementById('trackerModeBadge').textContent = mode;
+  const body = document.getElementById('trackerBody');
+  if (mode === 'CLASSIC') {
+    body.innerHTML = `
+      <div style="font-size:11.5px;color:var(--text-sub);font-weight:700;">阶段 2：穿过常磐森林并抵达深灰市</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:800;">
+        <div style="display:flex;justify-content:space-between;color:#16A34A;"><span>✔ 红白精灵球补给</span><span>5/5</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>▸ 击败森林训练家</span><span style="color:var(--theme);">2/3</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>▸ 挑战深灰道馆</span><span style="color:var(--text-muted);">0/1</span></div>
+      </div>
+      <div class="pk-progress-wrap">
+        <span class="pk-hp-tag">HP</span>
+        <div class="pk-progress"><div class="pk-progress-fill" style="width:68%;"></div></div>
+      </div>
+    `;
+  } else if (mode === 'FOCUS') {
+    body.innerHTML = `
+      <div style="font-size:12.5px;font-weight:900;display:flex;justify-content:space-between;">
+        <span>▸ 击败森林训练家</span><span style="color:var(--theme);">2 / 3</span>
+      </div>
+      <div class="pk-progress" style="height:8px;"><div class="pk-progress-fill theme-fill" style="width:66%;"></div></div>
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;">另有 1 项待完成目标 · 专注模式</div>
+    `;
+  } else {
+    body.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div class="pk-card" style="padding:6px 8px;cursor:default;">
+          <div style="font-size:10.5px;color:#16A34A;font-weight:900;">阶段 1 · 完成</div>
+          <div style="font-size:11.5px;font-weight:800;margin-top:2px;">补给整备</div>
+        </div>
+        <div class="pk-card selected" style="padding:6px 8px;cursor:default;">
+          <div style="font-size:10.5px;color:var(--pk-yellow);font-weight:900;">阶段 2 · 当前</div>
+          <div style="font-size:11.5px;font-weight:800;margin-top:2px;">常磐森林</div>
+        </div>
+      </div>
+      <div style="font-size:11.5px;font-weight:800;">当前：击败森林训练家 (2/3)</div>
+    `;
+  }
+}
+setTrackerMode('CLASSIC');
+
+const toastSamples = [
+  { sub: '目标进度更新 · 初次启程', title: '击败常磐森林训练家 (2 / 3)' },
+  { sub: '图鉴新发现 · 关都图鉴', title: '已登记 #025 皮卡丘！' },
+  { sub: '待选分支 · 研究所委托', title: '按 [J] 选择火之石 / 雷之石路线' }
+];
+let toastIdx = 0;
+function triggerToast() {
+  toastIdx = (toastIdx + 1) % toastSamples.length;
+  const t = toastSamples[toastIdx];
+  document.getElementById('toastSub').textContent = t.sub;
+  document.getElementById('toastTitle').textContent = t.title;
+  const el = document.getElementById('hudToast');
+  el.classList.remove('pop-anim');
+  void el.offsetWidth;
+  el.classList.add('pop-anim');
+}
+
+const splashSamples = [
+  { k: 'NEW QUEST STARTED', t: '初次启程：收服第一只伙伴' },
+  { k: 'GYM BADGE OBTAINED', t: '阶段达成：获得灰色徽章！' },
+  { k: 'COLLECTION MILESTONE', t: '图鉴里程碑：已发现 10 种宝可梦' }
+];
+let splashIdx = 0;
+function triggerSplash() {
+  splashIdx = (splashIdx + 1) % splashSamples.length;
+  const s = splashSamples[splashIdx];
+  const el = document.getElementById('hudSplash');
+  el.classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('splashKicker').textContent = s.k;
+    document.getElementById('splashTitle').textContent = s.t;
+    el.classList.remove('hidden');
+  }, 160);
+}
+
+/* ==================== 5. POKE MART SHOP ==================== */
+let martCoins = 14800;
+let activeShopCat = 'balls';
+const shopCats = [
+  { id: 'balls', name: '🔴 精灵球专区' },
+  { id: 'meds', name: '🧪 伤药与恢复' },
+  { id: 'tms', name: '💿 招式学习器' },
+  { id: 'rare', name: '💎 进化与贵重' }
+];
+const shopItems = [
+  { cat: 'balls', icon: '🔴', name: '红白精灵球', desc: '用于投向野生宝可梦的基础球。', price: 200, stock: 99 },
+  { cat: 'balls', icon: '🔵', name: '超级球', desc: '比普通精灵球捕获率更高的蓝色球。', price: 600, stock: 40 },
+  { cat: 'balls', icon: '🟡', name: '高级球', desc: '性能极佳，适合收服稀有宝可梦。', price: 1200, stock: 15 },
+  { cat: 'balls', icon: '⚡', name: '先机球', desc: '在遭遇战第一回合投出时捕获率大幅提升。', price: 1000, stock: 8 },
+  { cat: 'meds', icon: '🧪', name: '好伤药', desc: '喷雾式药水，可回复宝可梦 60 点 HP。', price: 700, stock: 24 },
+  { cat: 'meds', icon: '💊', name: '万灵药', desc: '治愈宝可梦的一切异常状态。', price: 600, stock: 18 },
+  { cat: 'meds', icon: '✨', name: '活力碎片', desc: '让陷入濒死的伙伴重新恢复一半体力。', price: 2000, stock: 5 },
+  { cat: 'tms', icon: '💿', name: 'TM24 十万伏特', desc: '向对手发出强力电击，有时会使其麻痹。', price: 3500, stock: 2 },
+  { cat: 'tms', icon: '💿', name: 'TM13 冰冻光束', desc: '发射寒冰光线，有时会让对手冰冻。', price: 3500, stock: 0 },
+  { cat: 'rare', icon: '⚡', name: '雷之石', desc: '能让特定宝可梦进化的神奇石头。', price: 5000, stock: 3 },
+  { cat: 'rare', icon: '🍬', name: '神奇糖果', desc: '蕴含满满能量的糖果，吃下后等级提升 1 级。', price: 4800, stock: 4 }
+];
+
+function renderShop() {
+  document.getElementById('martCoins').textContent = martCoins.toLocaleString();
+  document.getElementById('shopCatList').innerHTML = shopCats.map(c => `
+    <div class="pk-card ${c.id === activeShopCat ? 'selected' : ''}" onclick="setShopCat('${c.id}')">
+      <div style="font-size:13px;font-weight:800;">${c.name}</div>
+    </div>
+  `).join('');
+
+  const q = document.getElementById('shopSearch').value.trim().toLowerCase();
+  const isQuick = document.getElementById('shopBody').classList.contains('quick-mode');
+  const items = shopItems.filter(it =>
+    (isQuick || it.cat === activeShopCat) &&
+    (it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q))
+  );
+  document.getElementById('shopCountBadge').textContent = `共 ${items.length} 件商品`;
+  document.getElementById('shopList').innerHTML = items.map((it) => {
+    const idx = shopItems.indexOf(it);
+    const canBuy = it.stock > 0 && martCoins >= it.price;
+    return `
+      <div class="trade-row">
+        <div class="obj-icon" style="width:42px;height:42px;font-size:22px;">${it.icon}</div>
+        <div>
+          <div style="font-size:14px;font-weight:900;">${it.name} <span style="font-size:11px;color:var(--text-muted);font-weight:700;">库存 ${it.stock}</span></div>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">${it.desc}</div>
+        </div>
+        <div style="font-size:14px;font-weight:900;color:var(--pk-red);">₽ ${it.price.toLocaleString()}</div>
+        <button class="pk-btn ${canBuy ? 'pk-btn-primary' : 'pk-btn-secondary'}" ${canBuy ? '' : 'disabled'} onclick="buyItem(${idx})">
+          ${it.stock <= 0 ? '已售罄' : '购买'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+function setShopCat(id) { activeShopCat = id; renderShop(); }
+function buyItem(idx) {
+  const it = shopItems[idx];
+  if (it.stock > 0 && martCoins >= it.price) {
+    martCoins -= it.price;
+    it.stock -= 1;
+    renderShop();
+  }
+}
+document.getElementById('shopSearch').addEventListener('input', renderShop);
+document.getElementById('btnShopMode').addEventListener('click', (e) => {
+  const body = document.getElementById('shopBody');
+  body.classList.toggle('quick-mode');
+  e.target.textContent = body.classList.contains('quick-mode') ? '切换：完整商店' : '切换：快捷商店';
+  renderShop();
+});
+renderShop();
+
+/* ==================== 6. GACHA ROLLER ==================== */
+const gachaPool = [
+  { icon: '🟣', name: '大师球 × 1', rarity: '传说 · MASTER', cls: 'r-legend', desc: '百分百收服野生宝可梦的最高性能精灵球！' },
+  { icon: '🟡', name: '神奇糖果 × 3', rarity: '稀有 · ULTRA', cls: 'r-epic', desc: '能瞬间提升伙伴实力的珍贵糖果。' },
+  { icon: '🔵', name: '超级球 × 5', rarity: '精良 · GREAT', cls: 'r-rare', desc: '性能可靠的蓝色捕获球补给包。' },
+  { icon: '🔴', name: '红白精灵球 × 10', rarity: '普通 · POKÉ', cls: 'r-common', desc: '冒险旅途永远不嫌多的经典补给。' }
+];
+
+let gachaTickets = 12;
+let isSpinning = false;
+const rollerTrack = document.getElementById('rollerTrack');
+
+function buildRollerStrip() {
+  const arr = [];
+  for (let i = 0; i < 36; i++) {
+    const r = Math.random();
+    const item = r < 0.08 ? gachaPool[0] : r < 0.25 ? gachaPool[1] : r < 0.58 ? gachaPool[2] : gachaPool[3];
+    arr.push(item);
+  }
+  rollerTrack.style.transition = 'none';
+  rollerTrack.style.transform = 'translateX(0px)';
+  rollerTrack.innerHTML = arr.map(it => `
+    <div class="gacha-tile ${it.cls}">
+      <div style="font-size:32px;">${it.icon}</div>
+      <div style="font-size:11.5px;font-weight:900;text-align:center;">${it.name}</div>
+    </div>
+  `).join('');
+  return arr;
+}
+buildRollerStrip();
+
+document.getElementById('gachaPoolGrid').innerHTML = gachaPool.map(p => `
+  <div class="pk-card" style="cursor:default;text-align:center;">
+    <div style="font-size:26px;">${p.icon}</div>
+    <div style="font-size:12.5px;font-weight:900;margin-top:4px;">${p.name}</div>
+    <div style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">${p.rarity}</div>
+  </div>
+`).join('');
+
+function spinGacha(cost, guaranteedHigh) {
+  if (isSpinning || gachaTickets < cost) return;
+  isSpinning = true;
+  gachaTickets -= cost;
+  document.getElementById('gachaTickets').textContent = gachaTickets;
+
+  const arr = buildRollerStrip();
+  const targetIdx = 26;
+  if (guaranteedHigh) arr[targetIdx] = Math.random() < 0.35 ? gachaPool[0] : gachaPool[1];
+  const winner = arr[targetIdx];
+  rollerTrack.children[targetIdx].outerHTML = `
+    <div class="gacha-tile ${winner.cls}">
+      <div style="font-size:32px;">${winner.icon}</div>
+      <div style="font-size:11.5px;font-weight:900;text-align:center;">${winner.name}</div>
+    </div>
+  `;
+
+  void rollerTrack.offsetWidth;
+  const viewportW = rollerTrack.parentElement.clientWidth;
+  const tileStep = 122;
+  const targetOffset = targetIdx * tileStep + 56 - viewportW / 2 + 12;
+  rollerTrack.style.transition = 'transform 2.2s cubic-bezier(0.12, 0.88, 0.18, 1)';
+  rollerTrack.style.transform = `translateX(-${targetOffset}px)`;
+
+  setTimeout(() => {
+    isSpinning = false;
+    document.getElementById('gachaResIcon').textContent = winner.icon;
+    document.getElementById('gachaResRarity').textContent = winner.rarity;
+    document.getElementById('gachaResName').textContent = winner.name;
+    document.getElementById('gachaResDesc').textContent = winner.desc;
+    document.getElementById('gachaModal').classList.add('open');
+  }, 2350);
+}
+
+document.getElementById('btnSpin1').addEventListener('click', () => spinGacha(1, false));
+document.getElementById('btnSpin10').addEventListener('click', () => spinGacha(1, true));
+document.getElementById('btnCloseGacha').addEventListener('click', () => {
+  document.getElementById('gachaModal').classList.remove('open');
+});
+
+/* ==================== 7. TRAINER GUIDE ==================== */
+const guides = [
+  {
+    title: '如何高效收服稀有宝可梦',
+    cat: '基础机制',
+    pages: [
+      {
+        ico: '🎯', head: '捕捉判定与状态加成', sub: '先削弱目标 HP 至红血区间，并施加睡眠/麻痹状态可显著提高捕获率。',
+        body: '1. 在冒险中遇到野生宝可梦时，观察其头顶的 HP 条颜色：绿色 → 黄色 → 红色区间对应的收服倍率依次提高。<br><br>2. 携带不同类型的专用球（如先机球、黑暗球、重复球）可以在特定回合或环境里获得最高 3.5 倍捕获加成。'
+      },
+      {
+        ico: '⚡', head: '异常状态与特殊球搭配', sub: '睡眠与冰冻提供最高捕获修正，麻痹则最稳妥且不易解除。',
+        body: '1. 推荐使用带有「点到为止」的伙伴将野生宝可梦体力精确保留至 1 HP，避免误击倒。<br><br>2. 夜晚或在矿洞中探索时，优先在友好商店囤积黑暗球。'
+      }
+    ]
+  },
+  {
+    title: '任务追踪器与快捷标记',
+    cat: '界面操作',
+    pages: [
+      {
+        ico: '🧭', head: '经典 / 专注 / 总览三档布局', sub: '在模组配置中可随时拖拽追踪器位置并独立切换布局。',
+        body: '· <strong>经典模式</strong>：完整显示阶段说明与全部目标，适合剧情向主线。<br>· <strong>专注模式</strong>：仅显示最关键的未完成目标，减少战斗视野遮挡。<br>· <strong>总览模式</strong>：并排展示多阶段推进情况。'
+      }
+    ]
+  },
+  {
+    title: '图鉴里程碑与奖励领取',
+    cat: '收集系统',
+    pages: [
+      {
+        ico: '📱', head: '洛托姆图鉴自动登记', sub: '收服或发现新条目后自动点亮图鉴，无需手动提交。',
+        body: '打开任务日志切换到图鉴条目即可查看每个生态群系的发现记录，达成 25% / 50% / 75% / 100% 里程碑时可直接领取大师球与进化石等奖励。'
+      }
+    ]
+  }
+];
+
+let activeGuideIdx = 0;
+let activeGuidePage = 0;
+
+function renderGuide() {
+  document.getElementById('guideList').innerHTML = guides.map((g, idx) => `
+    <div class="pk-card ${idx === activeGuideIdx ? 'selected' : ''}" onclick="selectGuide(${idx})">
+      <div style="font-size:13px;font-weight:800;">${g.title}</div>
+      <div class="subtext" style="font-size:11px;color:var(--text-sub);margin-top:3px;">${g.cat} · 共 ${g.pages.length} 页</div>
+    </div>
+  `).join('');
+
+  const g = guides[activeGuideIdx];
+  const p = g.pages[activeGuidePage];
+  document.getElementById('guideReaderTitle').textContent = g.title;
+  document.getElementById('guidePageNum').textContent = `第 ${activeGuidePage + 1} / ${g.pages.length} 页`;
+  document.getElementById('guideFigure').innerHTML = `
+    <div style="font-size:48px;">${p.ico}</div>
+    <div>
+      <div style="font-size:16px;font-weight:900;">${p.head}</div>
+      <div style="font-size:12.5px;opacity:0.92;margin-top:4px;">${p.sub}</div>
+    </div>
+  `;
+  document.getElementById('guideReaderBody').innerHTML = p.body;
+  document.getElementById('btnGuidePrev').disabled = activeGuidePage === 0;
+  document.getElementById('btnGuideNext').disabled = activeGuidePage >= g.pages.length - 1;
+}
+function selectGuide(idx) { activeGuideIdx = idx; activeGuidePage = 0; renderGuide(); }
+document.getElementById('btnGuidePrev').addEventListener('click', () => { if (activeGuidePage > 0) { activeGuidePage--; renderGuide(); } });
+document.getElementById('btnGuideNext').addEventListener('click', () => { if (activeGuidePage < guides[activeGuideIdx].pages.length - 1) { activeGuidePage++; renderGuide(); } });
+renderGuide();
+
+/* ==================== 8. CONFIG STYLE CYCLE ==================== */
+const styleNames = ['POKEMON', 'DEFAULT', 'ORE', 'MODERNA', 'CYBERPUNK', 'WYRMHEART'];
+let styleCycleIdx = 0;
+document.getElementById('btnCycleStyle').addEventListener('click', (e) => {
+  styleCycleIdx = (styleCycleIdx + 1) % styleNames.length;
+  e.target.textContent = styleNames[styleCycleIdx];
+});
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ package org.arcadia.arc_quest.client.hud.quest.splash;
 
 import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -40,11 +41,14 @@ public final class QuestSplashCardRenderer {
     }
 
     private static void renderFallback(GuiGraphics graphics, int themeColor, float alpha) {
-        int topColor = HudAnimUtil.withAlpha(HudAnimUtil.lerpColor(0x05070C, themeColor, 0.30f),
-                Math.round(245 * alpha));
-        int bottomColor = HudAnimUtil.withAlpha(HudAnimUtil.lerpColor(0x000000, themeColor, 0.12f),
-                Math.round(255 * alpha));
-        HudDraw.fillGradient(graphics, 0, 0, FRAME_WIDTH, FRAME_HEIGHT, topColor, bottomColor);
+        CustomHudStyle custom = HudDraw.customStyle();
+        if (custom == null || !custom.splashCard(graphics, FRAME_WIDTH, FRAME_HEIGHT, alpha, themeColor)) {
+            int topColor = HudAnimUtil.withAlpha(HudAnimUtil.lerpColor(0x05070C, themeColor, 0.30f),
+                    Math.round(245 * alpha));
+            int bottomColor = HudAnimUtil.withAlpha(HudAnimUtil.lerpColor(0x000000, themeColor, 0.12f),
+                    Math.round(255 * alpha));
+            HudDraw.fillGradient(graphics, 0, 0, FRAME_WIDTH, FRAME_HEIGHT, topColor, bottomColor);
+        }
 
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return;
