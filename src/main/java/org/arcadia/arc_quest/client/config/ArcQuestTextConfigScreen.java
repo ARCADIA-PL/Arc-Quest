@@ -80,7 +80,7 @@ public final class ArcQuestTextConfigScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderPreviewBackground(graphics, mouseX, mouseY, partialTick);
 
-        int accent = accentColor();
+        int accent = HudDraw.screenChromeTheme(accentColor());
         int panelX = panelX();
         int panelY = panelY();
         int panelWidth = panelWidth();

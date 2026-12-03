@@ -43,6 +43,16 @@ public interface CustomHudStyle {
         return false;
     }
 
+    /** Accent for the quest journal's outer panels and navigation controls. */
+    default int journalChromeTheme(int theme) {
+        return screenChromeTheme(theme);
+    }
+
+    /** Accent for shared screen surfaces and navigation controls. */
+    default int screenChromeTheme(int theme) {
+        return theme;
+    }
+
     /** Optional override for HudDraw.fillGradient; return true if handled. */
     default boolean fillGradient(GuiGraphics g, int x1, int y1, int x2, int y2, int top, int bottom) {
         return false;
@@ -136,6 +146,16 @@ public interface CustomHudStyle {
     /** Optional custom dialogue main box; return true if handled. */
     default boolean dialogueBox(GuiGraphics g, int x, int y, int w, int h, float alpha, int theme) {
         return false;
+    }
+
+    /** Left inset for dialogue body text, used for both positioning and wrapping. */
+    default int dialogueBodyLeftInset() {
+        return 12;
+    }
+
+    /** Vertical inset from the top of the dialogue box to the first line of body text. */
+    default int dialogueBodyTopInset(boolean hasSpeaker) {
+        return hasSpeaker ? 38 : 20;
     }
 
     /** Optional custom dialogue speaker nameplate; return true if handled. */

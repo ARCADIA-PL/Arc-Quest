@@ -79,6 +79,7 @@ public class DialogueScreen extends Screen {
     private boolean isClosing = false;
 
     private List<FormattedCharSequence> wrappedLines;
+    private int wrappedWidth;
     private int[] wrappedLineLengths;
     private FormattedCharSequence partialLineSource;
     private FormattedCharSequence partialLineValue;
@@ -568,9 +569,14 @@ public class DialogueScreen extends Screen {
 
         int baseChoiceX = getChoiceX(), textBaseX = Math.max(30, (int) (sw * 0.05f));
         int maxTextWidth = (choices.length > 0) ? (baseChoiceX - textBaseX - Math.max(20, (int) (sw * 0.05f))) : (sw - textBaseX - Math.max(40, (int) (sw * 0.1f)));
-        if (wrappedLines == null) {
+        CustomHudStyle customStyle = HudDraw.customStyle();
+        int boxX = textBaseX - 12, boxW = maxTextWidth + 24;
+        int bodyX = customStyle == null ? textBaseX : boxX + customStyle.dialogueBodyLeftInset();
+        int bodyWidth = Math.max(1, boxX + boxW - 12 - bodyX);
+        if (wrappedLines == null || wrappedWidth != bodyWidth) {
+            wrappedWidth = bodyWidth;
             wrappedLines = normalizeWrappedLines(
-                    font.split(fullText == null ? Component.empty() : fullText, maxTextWidth));
+                    font.split(fullText == null ? Component.empty() : fullText, bodyWidth));
             wrappedLineLengths = new int[wrappedLines.size()];
             for (int i = 0; i < wrappedLines.size(); i++) wrappedLineLengths[i] = sequenceLength(wrappedLines.get(i));
             partialLineSource = null;
@@ -579,7 +585,9 @@ public class DialogueScreen extends Screen {
         }
 
         int lineHeight = font.lineHeight + 6;
-        int totalContentHeight = ((!textOf(speaker).isBlank()) ? 28 : 10) + wrappedLines.size() * lineHeight;
+        boolean hasSpeaker = !textOf(speaker).isBlank();
+        int headerHeight = hasSpeaker ? 28 : 10;
+        int totalContentHeight = headerHeight + wrappedLines.size() * lineHeight;
 
         int targetBarHeight = Math.max(24, (int) (sh * 0.08f));
         int barHeight = Math.round(targetBarHeight * baseMasterEase);
@@ -618,20 +626,20 @@ public class DialogueScreen extends Screen {
         int targetBaseY = sh - barHeight - Math.max(30, (int) (sh * 0.05f)) - totalContentHeight;
         int safeContentAlpha = Math.round(255 * contentAlpha);
 
-        if (safeContentAlpha > 2) {
+        if (safeContentAlpha > 2 && !HudDraw.isStyled()) {
             HudDraw.fillGradient(g, 0, targetBaseY - 60, sw, sh - barHeight, 0x00000000, HudAnimUtil.withAlpha(0x050505, Math.round(220 * contentAlpha)));
         }
 
         int yOffsetAnim = Math.round((1f - baseMasterEase) * 15f), textBaseY = targetBaseY + yOffsetAnim;
-        CustomHudStyle customStyle = HudDraw.customStyle();
-        int boxX = textBaseX - 12, boxY = textBaseY - 10, boxW = maxTextWidth + 24, boxH = totalContentHeight + 20;
-        if (customStyle != null && customStyle.dialogueBox(g, boxX, boxY, boxW, boxH, contentAlpha, 0xE3350D)) {
+        int boxY = textBaseY - 10, boxH = totalContentHeight + 20;
+        boolean customBox = customStyle != null && customStyle.dialogueBox(g, boxX, boxY, boxW, boxH, contentAlpha, 0xE3350D);
+        if (customBox) {
             // Drawn by custom dialogue box style.
         } else if (HudDraw.isStyled()) {
             HudStyleRenderer.glassPanel(g, boxX, boxY, boxW, boxH,
                     HudAnimUtil.withAlpha(0x090B0E, Math.round(130 * contentAlpha)), contentAlpha, 0xFFFFFF);
         }
-        if (!textOf(speaker).isBlank() && safeContentAlpha > 5) {
+        if (hasSpeaker && safeContentAlpha > 5) {
             if (customStyle == null || !customStyle.dialogueSpeaker(g, font, speaker, boxX, boxY, textBaseX, textBaseY, contentAlpha, 0xE3350D)) {
                 g.pose().pushPose();
                 g.pose().translate(textBaseX, textBaseY, 0);
@@ -642,13 +650,13 @@ public class DialogueScreen extends Screen {
                 int spkW = (int) (font.width(textOf(speaker)) * 1.1f);
                 HudDraw.fill(g, textBaseX, textBaseY + 12, textBaseX + spkW + 8, textBaseY + 13, HudAnimUtil.withAlpha(0x44FFFFFF, safeContentAlpha));
             }
-            textBaseY += 28;
-        } else textBaseY += 10;
+        }
+        textBaseY = customBox ? boxY + customStyle.dialogueBodyTopInset(hasSpeaker) : textBaseY + headerHeight;
 
         if (safeContentAlpha > 5) {
             int visibleChars = (int) typewriterProgress, charCount = 0;
             g.pose().pushPose();
-            g.pose().translate(textBaseX, textBaseY, 0);
+            g.pose().translate(bodyX, textBaseY, 0);
             for (int i = 0; i < wrappedLines.size(); i++) {
                 if (charCount >= visibleChars) break;
                 FormattedCharSequence line = wrappedLines.get(i);
@@ -753,7 +761,7 @@ public class DialogueScreen extends Screen {
 
         if (typewriterDone && choices.length == 0 && safeContentAlpha > 5 && !isClosing) {
             float timeSec = now / 1000f, pulseA = 0.3f + 0.7f * (float) Math.abs(Math.sin(timeSec * 3f));
-            int indX = textBaseX + font.width(wrappedLines.get(wrappedLines.size() - 1)) + 12, indY = textBaseY + (wrappedLines.size() - 1) * lineHeight + yOffsetAnim + Math.round((float) Math.sin(timeSec * 5f) * 1.5f);
+            int indX = bodyX + font.width(wrappedLines.get(wrappedLines.size() - 1)) + 12, indY = textBaseY + (wrappedLines.size() - 1) * lineHeight + yOffsetAnim + Math.round((float) Math.sin(timeSec * 5f) * 1.5f);
             if (customStyle == null || !customStyle.dialogueContinueIndicator(g, indX, indY, boxX, boxY, boxW, boxH, timeSec, contentAlpha)) {
                 g.pose().pushPose();
                 g.pose().translate(indX, indY, 0);

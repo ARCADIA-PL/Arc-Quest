@@ -31,9 +31,12 @@ final class JournalGuideMenu {
         if (buttonHovered) screen.requestPointerCursor();
         JournalTabStrip.drawTabFace(graphics, button, true, buttonHovered, safeAlpha, themeColor);
         if (safeAlpha > 8) {
-            HudDraw.drawString(graphics, font, label,
-                    button.x() + HORIZONTAL_PADDING, JournalTabStrip.contentTop(button, font.lineHeight, true),
-                    HudAnimUtil.withAlpha(0xFFFFFF, safeAlpha), true);
+            var style = HudDraw.customStyle();
+            boolean shadow = style == null || style.tabTextShadow(true, buttonHovered, themeColor);
+            int color = style == null ? HudDraw.textInk(HudAnimUtil.withAlpha(0xFFFFFF, safeAlpha))
+                    : style.tabTextColor(true, buttonHovered, safeAlpha, themeColor);
+            graphics.drawString(font, label, button.x() + HORIZONTAL_PADDING,
+                    JournalTabStrip.contentTop(button, font.lineHeight, shadow), color, shadow);
             if (ClientGuideCache.INSTANCE.hasUnreadGuides()) {
                 JournalUnreadBadgeRenderer.draw(graphics, button.right() - 4, button.y() + 4, safeAlpha);
             }

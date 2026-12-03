@@ -532,7 +532,10 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
         currentThemeColor = selectedQuestId == null || isShowingChangeLog() ? theme
                 : HudDraw.isOre() ? listPanel.groupTheme(currentEntries.get(selectedIndex), theme)
                 : ClientQuestCache.INSTANCE.getQuestThemeColor(selectedQuestId, theme);
-        int bgTint = HudAnimUtil.lerpColor(0x000000, currentThemeColor, 0.05f);
+        var style = HudDraw.customStyle();
+        int chromeTheme = style == null ? theme : style.journalChromeTheme(theme);
+        int outerDetailTheme = style == null ? currentThemeColor : style.journalChromeTheme(currentThemeColor);
+        int bgTint = HudAnimUtil.lerpColor(0x000000, outerDetailTheme, 0.05f);
         HudDraw.fill(g, 0, 0, sw, sh, HudAnimUtil.withAlpha(bgTint, (int) (180 * effectiveAlpha)));
 
         if (safeAlpha > 8) {
@@ -557,19 +560,19 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
         renderingJournalBackground = true;
 
         // 渲染顶部 Tabs (包含集成在右侧的 Guide Button)
-        tabPanel.render(g, backgroundMouseX, backgroundMouseY, safeAlpha, layout.listPanel().x(), layout.rightEdge(), theme, dt);
+        tabPanel.render(g, backgroundMouseX, backgroundMouseY, safeAlpha, layout.listPanel().x(), layout.rightEdge(), chromeTheme, dt);
 
         HudDraw.glassFrame(g, layout.listPanel().x(), layout.listPanel().y(),
                 layout.listPanel().width(), layout.listPanel().height(),
                 HudAnimUtil.withAlpha(0x000000, (int) (0x55 * effectiveAlpha)),
-                HudAnimUtil.withAlpha(theme, (int) (0x55 * effectiveAlpha)), effectiveAlpha, theme);
+                HudAnimUtil.withAlpha(chromeTheme, (int) (0x55 * effectiveAlpha)), effectiveAlpha, chromeTheme);
         listPanel.render(g, layout.listPanel().x(), layout.listPanel().y(),
                 layout.listPanel().width(), layout.listPanel().height(), backgroundMouseX, backgroundMouseY, theme, dt);
 
         HudDraw.glassFrame(g, layout.detailPanel().x(), layout.detailPanel().y(),
                 layout.detailPanel().width(), layout.detailPanel().height(),
                 HudAnimUtil.withAlpha(0x000000, (int) (0x44 * effectiveAlpha)),
-                HudAnimUtil.withAlpha(currentThemeColor, (int) (0x55 * effectiveAlpha)), effectiveAlpha, currentThemeColor);
+                HudAnimUtil.withAlpha(outerDetailTheme, (int) (0x55 * effectiveAlpha)), effectiveAlpha, outerDetailTheme);
 
         if (isShowingChangeLog()) {
             changeHistoryPanel.render(g, layout.detailPanel().x(), layout.detailPanel().y(),
@@ -583,13 +586,13 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
             int textSettingsX = settingsX + modSettingsButton.width() + modSettingsButton.gap();
             int trackerX = textSettingsX + textSettingsButton.width(font) + modSettingsButton.gap();
             modSettingsButton.renderAt(this, g, settingsX,
-                    backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
+                    backgroundMouseX, backgroundMouseY, chromeTheme, effectiveAlpha);
             textSettingsButton.renderJournal(this, g, textSettingsX,
-                    backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
+                    backgroundMouseX, backgroundMouseY, chromeTheme, effectiveAlpha);
             trackerToggleButton.renderAt(this, g, trackerX,
-                    backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
+                    backgroundMouseX, backgroundMouseY, chromeTheme, effectiveAlpha);
             styleCycleButton.render(this, g, font, sw, sh,
-                    backgroundInteractive ? smx : -1000, backgroundInteractive ? smy : -1000, theme, effectiveAlpha);
+                    backgroundInteractive ? smx : -1000, backgroundInteractive ? smy : -1000, chromeTheme, effectiveAlpha);
         }
         renderingJournalBackground = false;
 

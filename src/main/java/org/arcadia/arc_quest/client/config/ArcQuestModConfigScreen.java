@@ -119,21 +119,22 @@ public final class ArcQuestModConfigScreen extends Screen {
             if (rowY + ROW_HEIGHT < listTop || rowY > listBottom) continue;
             Setting setting = settings.get(index);
             CustomHudStyle custom = HudDraw.customStyle();
+            int rowAccent = HudDraw.screenChromeTheme(setting.accentColor());
             boolean rowHovered = mouseX >= listLeft && mouseX <= listRight && mouseY >= rowY && mouseY <= rowY + ROW_HEIGHT;
-            if (custom != null && custom.configRow(graphics, listLeft, rowY, listRight - listLeft, ROW_HEIGHT, rowHovered, 1f, setting.accentColor())) {
+            if (custom != null && custom.configRow(graphics, listLeft, rowY, listRight - listLeft, ROW_HEIGHT, rowHovered, 1f, rowAccent)) {
                 // Drawn by custom style.
             } else if (HudDraw.isOre()) {
-                HudDraw.surface(graphics, listLeft, rowY, listRight, rowY + ROW_HEIGHT, 0xAA202A36, 1f, setting.accentColor());
+                HudDraw.surface(graphics, listLeft, rowY, listRight, rowY + ROW_HEIGHT, 0xAA202A36, 1f, rowAccent);
             } else {
                 HudDraw.fill(graphics, listLeft, rowY, listRight, rowY + ROW_HEIGHT, 0xAA202A36);
-                HudDraw.fill(graphics, listLeft, rowY, listLeft + 2, rowY + ROW_HEIGHT, 0xFF000000 | setting.accentColor());
+                HudDraw.fill(graphics, listLeft, rowY, listLeft + 2, rowY + ROW_HEIGHT, 0xFF000000 | rowAccent);
             }
             int labelWidth = valueButtonX() - (valueButtonWidth(setting) - 62) - listLeft - 20;
             HudDraw.drawString(graphics, font, StyledTextUtil.fitSingleLine(font, setting.title(), labelWidth), listLeft + 12, rowY + 8, 0xFFF4F8FF, false);
             HudDraw.drawString(graphics, font, StyledTextUtil.fitSingleLine(font, setting.description(), labelWidth), listLeft + 12, rowY + 23, 0xFF9AA6B2, false);
             renderButton(graphics, valueButtonX() - (valueButtonWidth(setting) - 62), rowY + 10, valueButtonWidth(setting), 20,
                     setting.valueText(), mouseX, mouseY,
-                    setting.accentColor(), false);
+                    rowAccent, false);
         }
         graphics.disableScissor();
 
@@ -275,9 +276,10 @@ public final class ArcQuestModConfigScreen extends Screen {
     }
 
     int themeColor() {
-        return parent instanceof QuestJournalScreen journal
+        int accent = parent instanceof QuestJournalScreen journal
                 ? journal.getThemeColor()
                 : 0x56C8FF;
+        return HudDraw.screenChromeTheme(accent);
     }
 
     private static boolean contains(double mouseX, double mouseY,

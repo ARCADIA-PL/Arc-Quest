@@ -372,12 +372,13 @@ public class GuideListPanel {
         HudRect bounds = markAllReadBounds(x, y, width, height);
         boolean hovered = bounds.contains(mouseX, mouseY);
         HudCursorManager.requestPointer(hovered);
+        int chromeTheme = HudDraw.screenChromeTheme(theme);
         int footerTop = y + contentViewportHeight(height);
         HudDraw.fill(graphics, x + 3, footerTop, x + width - 3, footerTop + 1,
-                HudAnimUtil.withAlpha(theme, (int) (150 * effectiveAlpha)));
+                HudAnimUtil.withAlpha(chromeTheme, (int) (150 * effectiveAlpha)));
         JournalButtonRenderer.drawCyberButton(graphics, screen.getFont(), bounds,
                 Component.translatable("gui.arc_quest.mark_all_read").getString(),
-                theme, hovered ? 1f : 0f, true, effectiveAlpha);
+                chromeTheme, hovered ? 1f : 0f, true, effectiveAlpha);
     }
 
     private int contentViewportHeight(int height) {

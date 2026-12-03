@@ -19,6 +19,11 @@ public final class HudDraw {
 
     public static CustomHudStyle customStyle() { return HudStyleRegistry.activeCustomStyle(); }
     public static boolean isCustomStyled() { return customStyle() != null; }
+
+    public static int screenChromeTheme(int theme) {
+        CustomHudStyle custom = customStyle();
+        return custom == null ? theme : custom.screenChromeTheme(theme);
+    }
     public static boolean isOre() { return !isCustomStyled() && HudStyleRegistry.activeBuiltinStyle() == HudArtStyle.ORE; }
     public static boolean isStyled() { return isCustomStyled() || HudStyleRegistry.activeBuiltinStyle() != HudArtStyle.DEFAULT; }
     public static boolean suppressLegacyChrome() {

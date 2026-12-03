@@ -318,7 +318,8 @@ public final class GuideListScreen extends Screen implements JeiQueryReturn {
         g.pose().scale(uiScale, uiScale, 1f);
 
         // 纯正的深邃黑底，极少量的主题色渗透 (对标 Journal)
-        int bgTint = HudAnimUtil.lerpColor(0x000000, currentThemeColor, 0.03f);
+        int chromeTheme = HudDraw.screenChromeTheme(currentThemeColor);
+        int bgTint = HudAnimUtil.lerpColor(0x000000, chromeTheme, 0.03f);
         HudDraw.fill(g, 0, 0, sw, sh, HudAnimUtil.withAlpha(bgTint, (int) (180 * effectiveAlpha)));
 
         if (safeAlpha > 8) {
@@ -338,7 +339,7 @@ public final class GuideListScreen extends Screen implements JeiQueryReturn {
             g.pose().popPose();
         }
 
-        renderSearchBox(g, sw, smx, smy, safeAlpha);
+        renderSearchBox(g, sw, smx, smy, safeAlpha, chromeTheme);
 
         int listX = GuideConstants.LIST_MARGIN - (int) slideOffset;
         int listY = GuideConstants.TAB_TOP + GuideConstants.TAB_HEIGHT + 6;
@@ -347,12 +348,12 @@ public final class GuideListScreen extends Screen implements JeiQueryReturn {
         int detailW = sw - detailX - GuideConstants.DETAIL_MARGIN;
 
         // 渲染顶部可滑动的分类 Tabs
-        tabs.render(g, smx, smy, safeAlpha, listX, detailW + GuideConstants.LIST_WIDTH + GuideConstants.DETAIL_MARGIN, currentThemeColor, dt);
+        tabs.render(g, smx, smy, safeAlpha, listX, detailW + GuideConstants.LIST_WIDTH + GuideConstants.DETAIL_MARGIN, chromeTheme, dt);
 
         // 渲染列表面板外框 (降低边框 Alpha，消除光污染)
         HudDraw.glassFrame(g, listX, listY, GuideConstants.LIST_WIDTH, listH,
                 HudAnimUtil.withAlpha(0x000000, (int) (0x44 * effectiveAlpha)),
-                HudAnimUtil.withAlpha(0x333333, safeAlpha), effectiveAlpha, currentThemeColor);
+                HudAnimUtil.withAlpha(0x333333, safeAlpha), effectiveAlpha, chromeTheme);
         listPanel.render(g, listX, listY, GuideConstants.LIST_WIDTH, listH, smx, smy, currentThemeColor, dt);
         if (!guideSearchQuery.isBlank() && guidesForSelectedCategory().isEmpty() && safeAlpha > 8) {
             HudDraw.drawCenteredString(g, font, Component.translatable("gui.arc_quest.guide_list.search_empty"),
@@ -363,13 +364,13 @@ public final class GuideListScreen extends Screen implements JeiQueryReturn {
         // 渲染内容面板外框 (移除主题色，替换为极简灰 0x333333)
         HudDraw.glassFrame(g, detailX, listY, detailW, listH,
                 HudAnimUtil.withAlpha(0x000000, (int) (0x44 * effectiveAlpha)),
-                HudAnimUtil.withAlpha(0x333333, safeAlpha), effectiveAlpha, currentThemeColor);
+                HudAnimUtil.withAlpha(0x333333, safeAlpha), effectiveAlpha, chromeTheme);
         contentPanel.render(g, detailX, listY, detailW, listH, smx, smy, currentThemeColor, dt);
 
         if (!isClosing) {
             int textSettingsX = GuideConstants.LIST_MARGIN;
             textSettingsButton.renderAt(g, font, textSettingsX,
-                    smx, smy, currentThemeColor, effectiveAlpha);
+                    smx, smy, chromeTheme, effectiveAlpha);
         }
         g.pose().popPose();
         HudCursorManager.apply();
@@ -470,14 +471,14 @@ public final class GuideListScreen extends Screen implements JeiQueryReturn {
     }
 
     private void renderSearchBox(GuiGraphics graphics, int scaledWidth,
-                                 int mouseX, int mouseY, int safeAlpha) {
+                                 int mouseX, int mouseY, int safeAlpha, int chromeTheme) {
         HudRect bounds = searchBounds(scaledWidth);
         boolean hovered = bounds.contains(mouseX, mouseY);
         HudCursorManager.requestPointer(hovered);
-        int borderColor = searchFocused || hovered ? currentThemeColor : 0x65707C;
+        int borderColor = searchFocused || hovered ? chromeTheme : 0x65707C;
         int borderAlpha = (int) ((searchFocused || hovered ? 210 : 145) * effectiveAlpha);
         if (HudDraw.isStyled()) {
-            HudStyleRenderer.field(graphics, bounds.x(), bounds.y(), bounds.width(), bounds.height(), searchFocused, effectiveAlpha, currentThemeColor);
+            HudStyleRenderer.field(graphics, bounds.x(), bounds.y(), bounds.width(), bounds.height(), searchFocused, effectiveAlpha, chromeTheme);
         } else {
             HudDraw.fill(graphics, bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(),
                     HudAnimUtil.withAlpha(0x080C10, (int) (190 * effectiveAlpha)));
@@ -507,7 +508,7 @@ public final class GuideListScreen extends Screen implements JeiQueryReturn {
             int cursorX = bounds.x() + 6 + Math.min(bounds.width() - 12,
                     font.width(Component.literal(guideSearchQuery.substring(0, searchCursor))));
             HudDraw.fill(graphics, cursorX, textTop, cursorX + 1, textTop + font.lineHeight,
-                    HudAnimUtil.withAlpha(currentThemeColor, safeAlpha));
+                    HudAnimUtil.withAlpha(chromeTheme, safeAlpha));
         }
         JeiScreenIngredients.disableScissor(this, graphics);
     }

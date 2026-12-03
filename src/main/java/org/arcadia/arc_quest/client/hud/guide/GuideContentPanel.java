@@ -191,7 +191,7 @@ public class GuideContentPanel {
         int barY = scrollAreaY + 16;
         int barH = scrollAreaH - 32;
         renderScrollbar(g, barX, barY, barH, descContentHeight, maxScroll, safeA);
-        renderPageNavigation(g, guide, x, y, w, h, mx, my, theme, dt, safeA);
+        renderPageNavigation(g, guide, x, y, w, h, mx, my, HudDraw.screenChromeTheme(theme), dt, safeA);
     }
 
     private void renderPageNavigation(GuiGraphics g, GuideDefinition guide,

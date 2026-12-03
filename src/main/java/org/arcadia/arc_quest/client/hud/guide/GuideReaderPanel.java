@@ -72,7 +72,8 @@ final class GuideReaderPanel {
         targetScroll = Math.max(0, Math.min(maxScroll, targetScroll));
         scroll = Math.max(0, Math.min(maxScroll, scroll + (targetScroll - scroll) * Math.min(1, delta * 18)));
         int alpha = Math.max(0, Math.min(255, Math.round(opacity * 255)));
-        int theme = guide.getCategory().getThemeColor();
+        int contentTheme = guide.getCategory().getThemeColor();
+        int theme = HudDraw.screenChromeTheme(contentTheme);
         var panel = layout.panel();
 
         // Fade in place: hitboxes and clipping never diverge during the transition.
@@ -106,7 +107,7 @@ final class GuideReaderPanel {
                     JeiScreenIngredients.guideIcon(owner, g, guide, page, guide.getVisualConfig().getIcon(), 0, 0, 16, 16);
                 } finally { g.pose().popPose(); }
             } else GuideMediaRenderer.drawMedia(owner, g, mediaBox.x(), mediaBox.y(), mediaBox.width(),
-                    mediaBox.height(), media, ponder, mouseX, mouseY, partialTick, alpha, theme);
+                    mediaBox.height(), media, ponder, mouseX, mouseY, partialTick, alpha, contentTheme);
         }
 
         JeiScreenIngredients.enableScissor(owner, g, body.x(), body.y(), body.right() - 10, body.bottom());
