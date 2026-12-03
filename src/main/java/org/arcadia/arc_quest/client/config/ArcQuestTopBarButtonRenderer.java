@@ -34,8 +34,6 @@ final class ArcQuestTopBarButtonRenderer {
     enum Icon {
         SETTINGS("...###.......", "...#.#.......", "####.########", "...#.#.......", "...###.......",
                 ".............", ".......###...", ".......#.#...", "########.####", ".......#.#...", ".......###..."),
-        CYCLE_STYLE(".........#...", "..........#..", "############.", "..........#..", ".........#...",
-                ".............", "...#.........", "..#..........", ".############", "..#..........", "...#........."),
         TEXT_SIZE("..##.........", ".#..#........", "#....#..###..", "#....#.....#.",
                 "######..####.", "#....#.#...#.", "#....#..####."),
         TRACKER("##...##########", "##.............", "##.............", "##.............",
@@ -46,7 +44,15 @@ final class ArcQuestTopBarButtonRenderer {
     }
 
     static HudRect iconBounds(int x) {
-        return new HudRect(x, Y, ICON_WIDTH, HEIGHT);
+        return controlBounds(x, ICON_WIDTH);
+    }
+
+    static HudRect controlBounds(int x, int width) {
+        return new HudRect(x, Y, width, HEIGHT);
+    }
+
+    static void drawControlFace(GuiGraphics graphics, HudRect bounds, boolean hovered, int alpha, int theme) {
+        JournalTabStrip.drawTabFace(graphics, bounds, true, hovered, alpha, theme);
     }
 
     static void renderJournalIcon(QuestJournalScreen screen, GuiGraphics g, Icon icon, Component tooltip,
@@ -67,7 +73,7 @@ final class ArcQuestTopBarButtonRenderer {
                             float opacity, boolean emphasized) {
         int alpha = fade(0xFFFFFFFF, opacity) >>> 24;
         if (alpha <= 8) return false;
-        JournalTabStrip.drawTabFace(g, bounds, true, hovered, alpha, theme);
+        drawControlFace(g, bounds, hovered, alpha, theme);
         int inkAlpha = fade(0xFFFFFFFF, opacity * (emphasized || hovered ? 1f : .62f)) >>> 24;
         CustomHudStyle custom = HudDraw.customStyle();
         int color = custom != null ? custom.tabTextColor(true, hovered, inkAlpha, theme)

@@ -131,6 +131,9 @@ public final class HudStyleClientAudit {
                     if (current.name().equals("journal") && current.style() == HudArtStyle.DEFAULT) {
                         verifyJournalStyleShortcut((QuestJournalScreen) expected);
                     }
+                    if (current.name().equals("journal-style-menu")) {
+                        verifyJournalStyleMenu((QuestJournalScreen) expected);
+                    }
                     if (++caseIndex >= cases.size()) finish(null); else showCase();
                 }
                 default -> throw new IllegalStateException("Unexpected stage");
@@ -217,7 +220,24 @@ public final class HudStyleClientAudit {
             HudStyleRegistry.unregisterStyleFilter(filter);
         }
     }
+
+    private static void verifyJournalStyleMenu(QuestJournalScreen journal) throws Exception {
+        float scale = journal.getUiScale();
+        double x = (journal.getScaledWidth() - 23) * scale;
+        double triggerY = 16 * scale;
+        double thirdRowY = 82 * scale;
+        var styles = HudStyleRegistry.selectableStyleIds();
+        check(HudStyleRegistry.activeStyleId().equals(styles.getFirst()), "Opening the menu changed the current style");
+        check(journal.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0), "Escape did not dismiss the style menu");
+        check(Minecraft.getInstance().screen == journal, "Dismissing the style menu closed the journal");
+        check(journal.mouseClicked(x, triggerY, 0), "Style menu did not reopen");
+        check(journal.mouseClicked(x, thirdRowY, 0), "Style menu did not consume row selection");
+        check(HudStyleRegistry.activeStyleId().equals(styles.get(2)), "Style menu did not apply the selected row");
+        check(Files.readString(FMLPaths.CONFIGDIR.get().resolve("arc_quest-client.toml")).contains(
+                "hud_art_style = \"MODERNA\""), "Style menu did not persist the selected style");
+    }
     private static void cases() {
+        cases.add(new Case("journal-style-menu", HudArtStyle.DEFAULT, 2, QuestJournalScreen::new));
         for (int scale : new int[]{2, 3}) for (HudArtStyle style : HudArtStyle.values()) {
             cases.add(new Case("settings", style, scale, () -> new ArcQuestModConfigScreen(oldScreen)));
             cases.add(new Case("controls", style, scale, Probe::new));
@@ -268,6 +288,11 @@ public final class HudStyleClientAudit {
     @SubscribeEvent public static void rendered(ScreenEvent.Render.Post event) {
         if (!Boolean.getBoolean("arc_quest.hud.style.audit") || finished || event.getScreen() != expected) return;
         frames++;
+        if (step == 4 && frames == 25 && cases.get(caseIndex).name().equals("journal-style-menu")
+                && expected instanceof QuestJournalScreen journal) {
+            float scale = journal.getUiScale();
+            journal.mouseClicked((journal.getScaledWidth() - 23) * scale, 16 * scale, 0);
+        }
         if (captured || frames < 30 || System.nanoTime() - openedAt < 1_100_000_000L) return;
         try {
             if (expected instanceof QuestJournalScreen journal && cases.get(caseIndex).name().equals("journal")) {

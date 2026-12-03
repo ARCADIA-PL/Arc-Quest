@@ -259,6 +259,10 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
             return true;
         }
         if (!canInteractWithJournalBackground()) return true;
+        if (styleCycleButton.isExpanded()) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) styleCycleButton.close();
+            return true;
+        }
         if (detailPanel.collectionRenderer.keyPressed(keyCode, scanCode, modifiers)) return true;
         if (ClientEventHandler.KEY_OPEN_JOURNAL.matches(keyCode, scanCode)) {
             onClose(); return true;
@@ -283,6 +287,7 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
 
     @Override
     public void removed() {
+        styleCycleButton.close();
         objectiveIcons.suspend();
         QuestChangeHistoryStore.INSTANCE.flush();
         if (!jeiSuspension.removed()) {
@@ -307,7 +312,8 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
     }
 
     public boolean canQueryJei() {
-        return !isClosing && !detailPanel.collectionRenderer.imageOpen() && !detailPanel.parallelPhaseRenderer.isManipulatingCards()
+        return !isClosing && !styleCycleButton.isExpanded() && !detailPanel.collectionRenderer.imageOpen()
+                && !detailPanel.parallelPhaseRenderer.isManipulatingCards()
                 && (!detailPanel.collectionRenderer.detailVisible() || detailPanel.collectionRenderer.detailInteractive())
                 && !QuestSplashRenderer.isActive() && !QuestIntelPanel.isActive()
                 && !CollectionHistoryPanel.isActive() && !QuestStoryPanel.isActive()
@@ -340,6 +346,12 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
         float uiScale = getUiScale();
         double smx = mx / uiScale, smy = my / uiScale;
         if (detailPanel.collectionRenderer.imageClick(smx, smy, button)) return true;
+        int sw = getScaledWidth(), sh = getScaledHeight();
+        if (effectiveAlpha > .03f && canInteractWithJournalBackground()
+                && styleCycleButton.mouseClicked(smx, smy, button, font, sw, sh)) {
+            playClick();
+            return true;
+        }
         int settingsX = modSettingsButton.defaultX();
         int textSettingsX = settingsX + modSettingsButton.width() + modSettingsButton.gap();
         int trackerX = textSettingsX + textSettingsButton.width(font) + modSettingsButton.gap();
@@ -350,12 +362,6 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
         if (canInteractWithJournalBackground() && trackerToggleButton.mouseClickedAt(this, smx, smy, button, trackerX)) {
             playClick(); return true;
         }
-        int sw = getScaledWidth(), sh = getScaledHeight();
-        if (effectiveAlpha > .03f && canInteractWithJournalBackground() && styleCycleButton.mouseClicked(smx, smy, button, sw)) {
-            playClick();
-            return true;
-        }
-
         if (QuestIntelPanel.isActive()) { QuestIntelPanel.handleMouseClick(smx, smy, sw, sh); return true; }
         if (QuestOfferPanel.isActive()) { QuestOfferPanel.mouseClicked(smx, smy, button); return true; }
         if (CollectionHistoryPanel.isActive()) { CollectionHistoryPanel.mouseClicked(smx, smy, button); return true; }
@@ -404,6 +410,7 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
             return true;
         }
         if (!canInteractWithJournalBackground()) return true;
+        if (styleCycleButton.isExpanded()) return true;
         if (detailPanel.collectionRenderer.mouseDraggedAbsolute(smx, smy, button)) return true;
 
         if (listPanel.mouseDragged(smx, smy, layout.listPanel().y(), layout.listPanel().height())) return true;
@@ -450,6 +457,7 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
             return true;
         }
         if (!canInteractWithJournalBackground()) return true;
+        if (styleCycleButton.mouseScrolled(delta, font, sw, sh)) return true;
 
         JournalScreenLayout layout = JournalScreenLayout.calculate(sw, sh, getEaseProgress());
 
@@ -509,6 +517,9 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
         effectiveAlpha = transitionAlpha * suspendAlpha;
         // Advance before registering background input, so the final exit frame restores real hits immediately.
         detailPanel.collectionRenderer.advanceDetailTransition(dt);
+        boolean backgroundInteractive = canInteractWithJournalBackground();
+        if (!backgroundInteractive) styleCycleButton.close();
+        boolean styleMenuOpen = styleCycleButton.isExpanded();
         JeiScreenIngredients.begin(this, canQueryJei() && !QuestOfferPanel.isActive() && !QuestHistoryPanel.isActive());
         float easeProgress = getEaseProgress();
         int safeAlpha = (int) (255 * effectiveAlpha);
@@ -541,9 +552,8 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
         }
 
         JournalScreenLayout layout = JournalScreenLayout.calculate(sw, sh, easeProgress);
-        boolean backgroundInteractive = canInteractWithJournalBackground();
-        int backgroundMouseX = backgroundInteractive ? smx : -1000;
-        int backgroundMouseY = backgroundInteractive ? smy : -1000;
+        int backgroundMouseX = backgroundInteractive && !styleMenuOpen ? smx : -1000;
+        int backgroundMouseY = backgroundInteractive && !styleMenuOpen ? smy : -1000;
         renderingJournalBackground = true;
 
         // 渲染顶部 Tabs (包含集成在右侧的 Guide Button)
@@ -578,7 +588,8 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
                     backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
             trackerToggleButton.renderAt(this, g, trackerX,
                     backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
-            styleCycleButton.render(this, g, sw, backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
+            styleCycleButton.render(this, g, font, sw, sh,
+                    backgroundInteractive ? smx : -1000, backgroundInteractive ? smy : -1000, theme, effectiveAlpha);
         }
         renderingJournalBackground = false;
 

@@ -149,10 +149,13 @@ public final class HudStyleRegistry {
     }
 
     public static Component activeDisplayName() {
-        ResourceLocation active = activeStyleId();
-        CustomHudStyle custom = get(active);
+        return displayName(activeStyleId());
+    }
+
+    public static Component displayName(ResourceLocation id) {
+        CustomHudStyle custom = get(id);
         if (custom != null) return custom.displayName();
-        HudArtStyle builtin = parseBuiltin(active);
+        HudArtStyle builtin = parseBuiltin(id);
         return Component.translatable((builtin != null ? builtin : HudArtStyle.DEFAULT).translationKey());
     }
 

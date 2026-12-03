@@ -169,7 +169,9 @@ public class ArcQuestENLangProvider extends ArcQuestLangProvider {
         add("arc_quest.gui.journal.tracker_show", "Show quest tracker");
         add("arc_quest.gui.journal.tracker_hide", "Hide quest tracker");
         add("arc_quest.gui.journal.tracker_settings", "Quest Tracker Settings");
+        add("arc_quest.gui.journal.choose_style", "Choose HUD style (current: %s)");
         add("arc_quest.gui.journal.next_style", "Next HUD style (current: %s)");
+        add("arc_quest.gui.journal.style_label", "Style: %s");
         add("arc_quest.hud.history.collection_header", "Compendium investigation topology");
         add("arc_quest.hud.history.collection_phase", "Investigation phase");
         add("arc_quest.hud.history.collection_binding", "Entry requirements");
