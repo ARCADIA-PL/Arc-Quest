@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import org.arcadia.arc_quest.client.hud.component.HudRect;
 import org.arcadia.arc_quest.client.hud.quest.journal.QuestJournalScreen;
 import org.arcadia.arc_quest.client.hud.quest.journal.component.JournalTabStrip;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 
 import java.util.List;
 
@@ -31,8 +32,10 @@ final class ArcQuestTopBarButtonRenderer {
     }
 
     enum Icon {
-        SETTINGS("...###...", ".#.###.#.", "#########", ".##...##.", "###...###",
-                ".##...##.", "#########", ".#.###.#.", "...###..."),
+        SETTINGS("...###.......", "...#.#.......", "####.########", "...#.#.......", "...###.......",
+                ".............", ".......###...", ".......#.#...", "########.####", ".......#.#...", ".......###..."),
+        CYCLE_STYLE(".........#...", "..........#..", "############.", "..........#..", ".........#...",
+                ".............", "...#.........", "..#..........", ".############", "..#..........", "...#........."),
         TEXT_SIZE("..##.........", ".#..#........", "#....#..###..", "#....#.....#.",
                 "######..####.", "#....#.#...#.", "#....#..####."),
         TRACKER("##...##########", "##.............", "##.............", "##.............",
@@ -65,13 +68,16 @@ final class ArcQuestTopBarButtonRenderer {
         int alpha = fade(0xFFFFFFFF, opacity) >>> 24;
         if (alpha <= 8) return false;
         JournalTabStrip.drawTabFace(g, bounds, true, hovered, alpha, theme);
-        int color = fade(0xFFFFFFFF, opacity * (emphasized || hovered ? 1f : .62f));
+        int inkAlpha = fade(0xFFFFFFFF, opacity * (emphasized || hovered ? 1f : .62f)) >>> 24;
+        CustomHudStyle custom = HudDraw.customStyle();
+        int color = custom != null ? custom.tabTextColor(true, hovered, inkAlpha, theme)
+                : HudDraw.ink(withAlpha(0xFFFFFF, inkAlpha));
         int startX = bounds.x() + (bounds.width() - icon.pixels[0].length()) / 2;
         int startY = JournalTabStrip.contentTop(bounds, icon.pixels.length, false);
         for (int row = 0; row < icon.pixels.length; row++) {
             String pixels = icon.pixels[row];
             for (int col = 0; col < pixels.length(); col++) {
-                if (pixels.charAt(col) == '#') HudDraw.fill(g, startX + col, startY + row, startX + col + 1, startY + row + 1, color);
+                if (pixels.charAt(col) == '#') g.fill(startX + col, startY + row, startX + col + 1, startY + row + 1, color);
             }
         }
         return hovered;

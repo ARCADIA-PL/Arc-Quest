@@ -31,6 +31,7 @@ import org.arcadia.arc_quest.client.hud.quest.tracker.TrackerLayout;
 import org.arcadia.arc_quest.client.hud.quest.tracker.TrackerStyle;
 import org.arcadia.arc_quest.client.hud.shop.*;
 import org.arcadia.arc_quest.client.hud.style.*;
+import org.arcadia.arc_quest.client.hud.style.api.HudStyleRegistry;
 import org.arcadia.arc_quest.config.*;
 import org.arcadia.arc_quest.guide.network.ClientGuideCache;
 import org.arcadia.arc_quest.quest.data.QuestRuntimeData;
@@ -46,6 +47,7 @@ import org.slf4j.Logger;
 
 import java.nio.file.*;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Finite framebuffer/config acceptance: no world, server, purchase or reward is created. */
@@ -124,7 +126,13 @@ public final class HudStyleClientAudit {
                     check(mc.screen instanceof ArcQuestTrackerLayoutScreen, "Tracker entry moved to the wrong config row");
                     cases(); step = 4; nextCase();
                 }
-                case 4 -> { if (++caseIndex >= cases.size()) finish(null); else showCase(); }
+                case 4 -> {
+                    Case current = cases.get(caseIndex);
+                    if (current.name().equals("journal") && current.style() == HudArtStyle.DEFAULT) {
+                        verifyJournalStyleShortcut((QuestJournalScreen) expected);
+                    }
+                    if (++caseIndex >= cases.size()) finish(null); else showCase();
+                }
                 default -> throw new IllegalStateException("Unexpected stage");
             }
         } catch (Throwable error) { finish(error); }
@@ -186,6 +194,28 @@ public final class HudStyleClientAudit {
         int x = metric("valueButtonX") + 15, y = metric("contentTop") + 20;
         check(config.mouseClicked(x, y, 0), "Style button did not consume click"); config.mouseReleased(x, y, 0);
         check(Minecraft.getInstance().screen == config, "Style switch replaced the current screen");
+    }
+
+    private static void verifyJournalStyleShortcut(QuestJournalScreen journal) throws Exception {
+        var defaultId = HudStyleRegistry.builtinId(HudArtStyle.DEFAULT);
+        var modernaId = HudStyleRegistry.builtinId(HudArtStyle.MODERNA);
+        Predicate<ResourceLocation> filter = id -> id.equals(defaultId) || id.equals(modernaId);
+        double iconX = (journal.getScaledWidth() - 23) * journal.getUiScale();
+        double iconY = 16 * journal.getUiScale();
+        String selectedQuest = journal.getSelectedQuestId();
+        HudStyleRegistry.registerStyleFilter(filter);
+        try {
+            check(journal.mouseClicked(iconX, iconY, 0), "Journal style shortcut did not consume click");
+            check(HudStyleRegistry.activeStyleId().equals(modernaId), "Journal shortcut did not skip filtered styles");
+            check(Files.readString(FMLPaths.CONFIGDIR.get().resolve("arc_quest-client.toml")).contains("hud_art_style = \"MODERNA\""),
+                    "Journal style shortcut did not save the selected style");
+            check(journal.mouseClicked(iconX, iconY, 0), "Journal style shortcut did not consume second click");
+            check(HudStyleRegistry.activeStyleId().equals(defaultId), "Journal shortcut did not wrap to the first style");
+            check(Minecraft.getInstance().screen == journal && Objects.equals(selectedQuest, journal.getSelectedQuestId()),
+                    "Journal style shortcut changed the screen or selected quest");
+        } finally {
+            HudStyleRegistry.unregisterStyleFilter(filter);
+        }
     }
     private static void cases() {
         for (int scale : new int[]{2, 3}) for (HudArtStyle style : HudArtStyle.values()) {

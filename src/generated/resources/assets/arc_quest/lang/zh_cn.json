@@ -243,6 +243,7 @@
   "arc_quest.gui.journal.title_with_key": "[ %s ] 任务日志",
   "arc_quest.gui.journal.tracker_hide": "隐藏任务追踪器",
   "arc_quest.gui.journal.tracker_settings": "任务追踪器设置",
+  "arc_quest.gui.journal.next_style": "切换到下一种风格（当前：%s）",
   "arc_quest.gui.journal.tracker_show": "显示任务追踪器",
   "arc_quest.gui.objective.icon.alternatives": "共 %s 种可接受物品",
   "arc_quest.gui.objective.icon.candidate": "候选 %1$s / %2$s · 悬停暂停轮换",

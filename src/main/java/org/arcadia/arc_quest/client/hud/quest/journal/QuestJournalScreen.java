@@ -23,6 +23,7 @@ import org.arcadia.arc_quest.client.hud.guide.GuideListScreen;
 import org.arcadia.arc_quest.client.config.ArcQuestTextSettingsButton;
 import org.arcadia.arc_quest.client.config.ArcQuestTextTarget;
 import org.arcadia.arc_quest.client.config.ArcQuestModSettingsButton;
+import org.arcadia.arc_quest.client.config.ArcQuestStyleCycleButton;
 import org.arcadia.arc_quest.client.config.ArcQuestTrackerToggleButton;
 import org.arcadia.arc_quest.client.hud.quest.history.CollectionHistoryPanel;
 import org.arcadia.arc_quest.client.hud.quest.history.QuestHistoryPanel;
@@ -64,6 +65,7 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
     private final ArcQuestModSettingsButton modSettingsButton =
             new ArcQuestModSettingsButton();
     private final ArcQuestTrackerToggleButton trackerToggleButton = new ArcQuestTrackerToggleButton();
+    private final ArcQuestStyleCycleButton styleCycleButton = new ArcQuestStyleCycleButton();
 
     private static final float TIP_HOVER_DELAY = 0.05f;
     private final JournalTabPanel tabPanel;
@@ -349,6 +351,10 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
             playClick(); return true;
         }
         int sw = getScaledWidth(), sh = getScaledHeight();
+        if (effectiveAlpha > .03f && canInteractWithJournalBackground() && styleCycleButton.mouseClicked(smx, smy, button, sw)) {
+            playClick();
+            return true;
+        }
 
         if (QuestIntelPanel.isActive()) { QuestIntelPanel.handleMouseClick(smx, smy, sw, sh); return true; }
         if (QuestOfferPanel.isActive()) { QuestOfferPanel.mouseClicked(smx, smy, button); return true; }
@@ -572,6 +578,7 @@ public class QuestJournalScreen extends Screen implements JeiQueryReturn {
                     backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
             trackerToggleButton.renderAt(this, g, trackerX,
                     backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
+            styleCycleButton.render(this, g, sw, backgroundMouseX, backgroundMouseY, theme, effectiveAlpha);
         }
         renderingJournalBackground = false;
 

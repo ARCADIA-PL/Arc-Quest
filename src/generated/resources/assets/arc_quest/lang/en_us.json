@@ -243,6 +243,7 @@
   "arc_quest.gui.journal.title_with_key": "[ %s ] Quest Journal",
   "arc_quest.gui.journal.tracker_hide": "Hide quest tracker",
   "arc_quest.gui.journal.tracker_settings": "Quest Tracker Settings",
+  "arc_quest.gui.journal.next_style": "Next HUD style (current: %s)",
   "arc_quest.gui.journal.tracker_show": "Show quest tracker",
   "arc_quest.gui.objective.icon.alternatives": "%s accepted item types",
   "arc_quest.gui.objective.icon.candidate": "Candidate %1$s / %2$s · Hover to pause",

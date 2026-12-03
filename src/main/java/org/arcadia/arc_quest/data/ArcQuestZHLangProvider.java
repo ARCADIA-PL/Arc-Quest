@@ -170,6 +170,7 @@ public class ArcQuestZHLangProvider extends ArcQuestLangProvider {
         add("arc_quest.gui.journal.tracker_show", "显示任务追踪器");
         add("arc_quest.gui.journal.tracker_hide", "隐藏任务追踪器");
         add("arc_quest.gui.journal.tracker_settings", "任务追踪器设置");
+        add("arc_quest.gui.journal.next_style", "切换到下一种风格（当前：%s）");
         add("arc_quest.hud.history.collection_header", "图鉴调查拓扑");
         add("arc_quest.hud.history.collection_phase", "调查章节");
         add("arc_quest.hud.history.collection_binding", "条目要求");
