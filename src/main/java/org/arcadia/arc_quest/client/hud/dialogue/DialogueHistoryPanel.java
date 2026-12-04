@@ -17,7 +17,6 @@ import net.minecraft.util.FormattedCharSequence;
 import org.arcadia.arc_quest.client.hud.HudAnimUtil;
 import org.arcadia.arc_quest.client.hud.HudRenderUtil;
 import org.arcadia.arc_quest.client.hud.component.HudCursorManager;
-import org.arcadia.arc_quest.config.ArcQuestTextConfig;
 import org.arcadia.arc_quest.dialogue.network.ClientDialogueCache;
 import org.arcadia.arc_quest.dialogue.network.ClientDialogueCache.TranscriptEntry;
 
@@ -193,12 +192,13 @@ public final class DialogueHistoryPanel {
     public static void render(GuiGraphics g, int mx, int my, float partialTick) {
         if (!active) return;
         Minecraft mc = Minecraft.getInstance();
+        if (!(mc.screen instanceof DialogueScreen dialogue)) return;
         int screenW = mc.getWindow().getGuiScaledWidth(), screenH = mc.getWindow().getGuiScaledHeight();
         long now = System.currentTimeMillis();
         float dt = Math.min((now - lastRenderMs) / 1000f, 0.1f);
         lastRenderMs = now;
 
-        float finalScale = (screenH * 0.75f) / (float) PANEL_H * (float) ArcQuestTextConfig.dialogueScale();
+        float finalScale = dialogue.getUiScale();
         float baseX = (screenW / 2f) - ((PANEL_W * finalScale) / 2f), baseY = (screenH / 2f) - ((PANEL_H * finalScale) / 2f);
         float scaleAnim = finalScale, alphaF = 1.0f, revealProgress = 1.0f, wipeProgress = 0.0f, actualFlyDist = 8.0f * finalScale, currentY = baseY;
 
