@@ -107,6 +107,15 @@ public interface CustomHudStyle {
 
     void marker(GuiGraphics g, int accent, float tier, boolean pointer);
 
+    /**
+     * Transforms the base ARGB color of a quest waypoint's name and distance, including
+     * the off-screen distance label. Preserve the input alpha to retain marker fading.
+     * The black outline and any explicit rich-text colors are drawn independently.
+     */
+    default int questMarkerTextInk(int argb) {
+        return argb;
+    }
+
     /** Optional custom scrollbar skin; return true if handled. */
     default boolean scrollbar(GuiGraphics g, int x, int y, int w, int h,
                               int thumbY, int thumbHeight, boolean dragging, float alpha, int theme) {

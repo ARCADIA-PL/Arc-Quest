@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.arcadia.arc_quest.client.hud.dialogue.DialogueScreen;
+import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 import org.arcadia.arc_quest.questmarker.api.QuestMarkerData;
 import org.arcadia.arc_quest.questmarker.api.QuestMarkerState;
 
@@ -535,16 +536,23 @@ public class MarkerHudRenderer implements LayeredDraw.Layer {
         if (alpha <= 5) return;
         int outlineColor = (alpha << 24) | 0x000000;
         int mainColor = (alpha << 24) | (textColor & 0xFFFFFF);
+        CustomHudStyle custom = HudDraw.customStyle();
+        if (custom != null) {
+            mainColor = custom.questMarkerTextInk(mainColor);
+        } else {
+            outlineColor = HudDraw.textInk(outlineColor);
+            mainColor = HudDraw.textInk(mainColor);
+        }
 
         if (lightweight) {
-            HudDraw.drawString(gui, font, outline, x + 1, y + 1, outlineColor, false);
+            gui.drawString(font, outline, x + 1, y + 1, outlineColor, false);
         } else {
-            HudDraw.drawString(gui, font, outline, x - 1, y, outlineColor, false);
-            HudDraw.drawString(gui, font, outline, x + 1, y, outlineColor, false);
-            HudDraw.drawString(gui, font, outline, x, y - 1, outlineColor, false);
-            HudDraw.drawString(gui, font, outline, x, y + 1, outlineColor, false);
+            gui.drawString(font, outline, x - 1, y, outlineColor, false);
+            gui.drawString(font, outline, x + 1, y, outlineColor, false);
+            gui.drawString(font, outline, x, y - 1, outlineColor, false);
+            gui.drawString(font, outline, x, y + 1, outlineColor, false);
         }
-        HudDraw.drawString(gui, font, text, x, y, mainColor, false);
+        gui.drawString(font, text, x, y, mainColor, false);
     }
 
     private void updateLabelCache(MarkerVisualState st, Font font, Component label) {
