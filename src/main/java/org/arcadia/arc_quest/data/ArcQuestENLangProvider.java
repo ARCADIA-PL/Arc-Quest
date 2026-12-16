@@ -468,7 +468,6 @@ public class ArcQuestENLangProvider extends ArcQuestLangProvider {
         addHudText("dialogue.transcript", "Dialogue history");
         addHudText("dialogue.you", "You");
         addHudText("dialogue.unknown", "Unknown");
-        addHudText("dialogue.journal_button", "[ J ] Quest journal");
         addHudText("gacha.rarity", "Rarity");
         addHudText("gacha.yield", "Amount");
         addHudText("gacha.weight", "Weight");
@@ -688,6 +687,8 @@ public class ArcQuestENLangProvider extends ArcQuestLangProvider {
         add("arc_quest.hud.tracker_style.empty", "View quest details");
         add("arc_quest.hud.tracker_style.optional", "Optional");
         add("arc_quest.hud.tracker_style.phase_complete", "Phase complete");
+        add("gui.arc_quest.mod_config.general.dialogue_auto_advance", "Auto-Advance Dialogue");
+        add("gui.arc_quest.mod_config.general.dialogue_auto_advance.description", "Advance after the dialogue delay. When off, click or press Space or Enter to continue.");
         add("gui.arc_quest.mod_config.general.history_tab", "Quest History Tab");
         add("gui.arc_quest.mod_config.general.history_tab.description", "Show the history tab in the quest journal.");
         add("gui.arc_quest.mod_config.general.history_unread_dots", "History Unread Dots");

@@ -12,9 +12,9 @@ import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
 
 import java.util.List;
 
-final class ArcQuestTopBarButtonRenderer {
+public final class ArcQuestTopBarButtonRenderer {
     static final int Y = 7;
-    static final int MARGIN = 9;
+    public static final int MARGIN = 9;
     static final int GAP = 7;
     static final int HEIGHT = 18;
     static final int ICON_WIDTH = 28;
@@ -31,7 +31,10 @@ final class ArcQuestTopBarButtonRenderer {
         return new Bounds(x, Y, width(font, text), HEIGHT);
     }
 
-    enum Icon {
+    public enum Icon {
+        BOOK(".#####...#####.", "#.....#.#.....#", "#......#......#", "#.####.#.####.#",
+                "#......#......#", "#.####.#.####.#", "#......#......#", "#......#......#",
+                "######.#.######", "......###......"),
         SETTINGS("...###.......", "...#.#.......", "####.########", "...#.#.......", "...###.......",
                 ".............", ".......###...", ".......#.#...", "########.####", ".......#.#...", ".......###..."),
         TEXT_SIZE("..##.........", ".#..#........", "#....#..###..", "#....#.....#.",
@@ -43,7 +46,7 @@ final class ArcQuestTopBarButtonRenderer {
         Icon(String... pixels) { this.pixels = pixels; }
     }
 
-    static HudRect iconBounds(int x) {
+    public static HudRect iconBounds(int x) {
         return controlBounds(x, ICON_WIDTH);
     }
 
@@ -69,7 +72,7 @@ final class ArcQuestTopBarButtonRenderer {
         return drawIcon(g, icon, bounds, bounds.contains(mouseX, mouseY), theme, opacity, emphasized);
     }
 
-    static boolean drawIcon(GuiGraphics g, Icon icon, HudRect bounds, boolean hovered, int theme,
+    public static boolean drawIcon(GuiGraphics g, Icon icon, HudRect bounds, boolean hovered, int theme,
                             float opacity, boolean emphasized) {
         int alpha = fade(0xFFFFFFFF, opacity) >>> 24;
         if (alpha <= 8) return false;

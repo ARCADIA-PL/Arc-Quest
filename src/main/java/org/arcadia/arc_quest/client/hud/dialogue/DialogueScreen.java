@@ -3,7 +3,9 @@ package org.arcadia.arc_quest.client.hud.dialogue;
 import org.arcadia.arc_quest.client.hud.style.HudStyleRenderer;
 import org.arcadia.arc_quest.client.hud.style.HudDraw;
 import org.arcadia.arc_quest.client.hud.style.api.CustomHudStyle;
-import org.arcadia.arc_quest.client.hud.style.api.HudSurfaceTone;
+import org.arcadia.arc_quest.client.config.ArcQuestTopBarButtonRenderer;
+import org.arcadia.arc_quest.client.hud.component.HudRect;
+import org.arcadia.arc_quest.config.ArcQuestConfig;
 import org.arcadia.arc_quest.client.hud.HudText;
 import net.minecraft.Util;
 import net.minecraft.ChatFormatting;
@@ -84,7 +86,7 @@ public class DialogueScreen extends Screen {
     private FormattedCharSequence partialLineSource;
     private FormattedCharSequence partialLineValue;
     private int partialLineLength = -1;
-    private float historyHoverAnim = 0f;
+    private static final HudRect HISTORY_BUTTON = ArcQuestTopBarButtonRenderer.iconBounds(ArcQuestTopBarButtonRenderer.MARGIN);
 
     public DialogueScreen(String dialogueId, Component speaker, Component text, Component[] choices, boolean isTerminal, boolean hasAutoNext, int delayMs) {
         this(dialogueId, speaker, text, choices, isTerminal, hasAutoNext, delayMs, -1);
@@ -406,10 +408,7 @@ public class DialogueScreen extends Screen {
         if (DialogueHistoryPanel.isActive() && DialogueHistoryPanel.mouseClicked(mx, my, button)) return true;
         if (button != 0 || isClosing) return super.mouseClicked(mx, my, button);
 
-        int sh = getScaledHeight(), targetBarHeight = Math.max(24, (int) (sh * 0.08f));
-        int logBtnY = (targetBarHeight - font.lineHeight) / 2, logBtnX = 20, logBtnW = font.width(HudText.string("dialogue.journal_button"));
-
-        if (!isClosing && masterAnim > 0.8f && smx >= logBtnX && smx <= logBtnX + logBtnW && smy >= logBtnY && smy <= logBtnY + font.lineHeight) {
+        if (masterAnim > 0.8f && HISTORY_BUTTON.contains(smx, smy)) {
             DialogueHistoryPanel.toggle();
             playClick();
             return true;
@@ -550,7 +549,8 @@ public class DialogueScreen extends Screen {
         }
 
         if (typewriterDone && choices.length > 0 && !choicesVisible) choicesVisible = true;
-        if (typewriterDone && hasAutoNext && choices.length == 0 && !autoAdvanceSent) {
+        if (typewriterDone && hasAutoNext && choices.length == 0 && !autoAdvanceSent
+                && ArcQuestConfig.DIALOGUE_AUTO_ADVANCE.get()) {
             if (autoAdvanceTime == 0) autoAdvanceTime = now;
             if (now - autoAdvanceTime >= delayMs) sendAutoAdvance();
         }
@@ -594,33 +594,6 @@ public class DialogueScreen extends Screen {
         if (barHeight > 0) {
             HudDraw.fill(g, 0, 0, sw, barHeight, 0xFF000000);
             HudDraw.fill(g, 0, sh - barHeight, sw, sh, 0xFF000000);
-        }
-
-        int btnSafeAlpha = Math.round(255 * Math.max(0f, Math.min(1f, (masterAnim - 0.8f) * 5f)) * (splashActive ? suspendAlpha : 1.0f));
-        if (btnSafeAlpha > 5 && !isClosing) {
-            String btnText = HudText.string("dialogue.journal_button");
-            int logBtnY = (targetBarHeight - font.lineHeight) / 2, logBtnX = 20, logBtnW = font.width(btnText);
-            boolean logHovered = !historyActive && smx >= logBtnX && smx <= logBtnX + logBtnW && smy >= logBtnY && smy <= logBtnY + font.lineHeight;
-            HudCursorManager.requestPointer(logHovered);
-            historyHoverAnim = HudAnimUtil.step(historyHoverAnim, logHovered ? 1f : 0f, 10f, dt);
-            float hEase = HudAnimUtil.easeOutCubic(historyHoverAnim);
-
-            int baseColor = historyActive ? 0x99AABB : 0x667788, hoverColor = 0xE8E8E8;
-            int r = (int) ((((baseColor >> 16) & 0xFF) * (1 - hEase)) + (((hoverColor >> 16) & 0xFF) * hEase));
-            int gc = (int) ((((baseColor >> 8) & 0xFF) * (1 - hEase)) + (((hoverColor >> 8) & 0xFF) * hEase));
-            int b = (int) (((baseColor & 0xFF) * (1 - hEase)) + ((hoverColor & 0xFF) * hEase));
-            int textColor = (r << 16) | (gc << 8) | b;
-
-            HudDraw.pushSurfaceTone(HudSurfaceTone.DARK);
-            try {
-                HudDraw.drawString(g, font, btnText, logBtnX, logBtnY, HudAnimUtil.withAlpha(textColor, btnSafeAlpha), false);
-            } finally {
-                HudDraw.popSurfaceTone();
-            }
-            if (hEase > 0.05f) {
-                int lineW = (int) (font.width(btnText) * hEase);
-                HudDraw.fill(g, logBtnX, logBtnY + font.lineHeight + 1, logBtnX + lineW, logBtnY + font.lineHeight + 2, HudAnimUtil.withAlpha(hoverColor, (int) (btnSafeAlpha * 0.5f)));
-            }
         }
 
         int targetBaseY = sh - barHeight - Math.max(30, (int) (sh * 0.05f)) - totalContentHeight;
@@ -779,6 +752,13 @@ public class DialogueScreen extends Screen {
         if (!isClosing) {
             g.pose().pushPose();
             g.pose().scale(uiScale, uiScale, 1f);
+            float historyOpacity = (masterAnim - 0.8f) * 5f * (splashActive ? suspendAlpha : 1f);
+            boolean historyHovered = !historyActive && !splashActive && HISTORY_BUTTON.contains(smx, smy);
+            if (ArcQuestTopBarButtonRenderer.drawIcon(g, ArcQuestTopBarButtonRenderer.Icon.BOOK,
+                    HISTORY_BUTTON, historyHovered, 0x56C8FF, historyOpacity, true)) {
+                HudCursorManager.requestPointer(true);
+                g.renderTooltip(font, HudText.of("dialogue.transcript"), smx, smy);
+            }
             textSettingsButton.render(g, font, sw, smx, smy, 0x56C8FF);
             g.pose().popPose();
         }

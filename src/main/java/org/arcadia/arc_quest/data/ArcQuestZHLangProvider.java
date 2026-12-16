@@ -468,7 +468,6 @@ public class ArcQuestZHLangProvider extends ArcQuestLangProvider {
         addHudText("dialogue.transcript", "对话记录");
         addHudText("dialogue.you", "你");
         addHudText("dialogue.unknown", "未知");
-        addHudText("dialogue.journal_button", "对话记录");
         addHudText("gacha.rarity", "稀有度");
         addHudText("gacha.yield", "数量");
         addHudText("gacha.weight", "权重");
@@ -688,6 +687,8 @@ public class ArcQuestZHLangProvider extends ArcQuestLangProvider {
         add("arc_quest.hud.tracker_style.empty", "查看任务详情");
         add("arc_quest.hud.tracker_style.optional", "可选");
         add("arc_quest.hud.tracker_style.phase_complete", "阶段已完成");
+        add("gui.arc_quest.mod_config.general.dialogue_auto_advance", "自动播放下一句");
+        add("gui.arc_quest.mod_config.general.dialogue_auto_advance.description", "按对话设定的延迟自动继续。关闭后，点击或按空格、回车继续。");
         add("gui.arc_quest.mod_config.general.history_tab", "任务历史页");
         add("gui.arc_quest.mod_config.general.history_tab.description", "在任务日志中显示历史页签。");
         add("gui.arc_quest.mod_config.general.history_unread_dots", "历史未读提示");

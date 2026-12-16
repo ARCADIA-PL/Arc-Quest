@@ -6,6 +6,7 @@ public final class ArcQuestConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<HudArtStyle> HUD_ART_STYLE;
     public static final ModConfigSpec.ConfigValue<String> HUD_CUSTOM_STYLE;
+    public static final ModConfigSpec.BooleanValue DIALOGUE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue ENABLE_QUEST_HISTORY_TAB;
     public static final ModConfigSpec.BooleanValue SHOW_QUEST_HISTORY_UNREAD_DOTS;
     public static final ModConfigSpec.BooleanValue SHOW_QUEST_JOURNAL_MARK_ALL_READ_BUTTON;
@@ -19,6 +20,11 @@ public final class ArcQuestConfig {
                 .defineEnum("hud_art_style", HudArtStyle.DEFAULT);
         HUD_CUSTOM_STYLE = builder.comment("Optional custom HUD style id registered by an external mod (e.g. 'arc_quest_pokemon_style:pokemon_day'). Leave empty to use hud_art_style.")
                 .define("hud_custom_style", "");
+        builder.pop();
+        builder.push("dialogue");
+        DIALOGUE_AUTO_ADVANCE = builder
+                .comment("Automatically advance dialogue after the configured delay.")
+                .define("auto_advance", true);
         builder.pop();
         builder.push("quest_journal");
         ENABLE_QUEST_HISTORY_TAB = builder

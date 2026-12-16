@@ -303,6 +303,7 @@ public final class ArcQuestModConfigScreen extends Screen {
         return List.of(
                 new ArtStyleSetting(),
                 new TrackerLayoutSetting(),
+                bool("gui.arc_quest.mod_config.general.dialogue_auto_advance", ArcQuestConfig.DIALOGUE_AUTO_ADVANCE, 0x56C8FF),
                 bool("gui.arc_quest.mod_config.general.history_tab", ArcQuestConfig.ENABLE_QUEST_HISTORY_TAB, 0x56C8FF),
                 bool("gui.arc_quest.mod_config.general.history_unread_dots", ArcQuestConfig.SHOW_QUEST_HISTORY_UNREAD_DOTS, 0x56C8FF),
                 bool("gui.arc_quest.mod_config.general.journal_mark_all_read", ArcQuestConfig.SHOW_QUEST_JOURNAL_MARK_ALL_READ_BUTTON, 0x56C8FF),
