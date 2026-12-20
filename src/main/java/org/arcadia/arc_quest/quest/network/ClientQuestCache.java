@@ -287,6 +287,7 @@ public final class ClientQuestCache {
             // A resync can recover a missing terminal delta. Only already active
             // quests can produce a live transition; imported history stays silent.
             for (String questId : oldActive) {
+                if (activeQuests.containsKey(questId)) continue;
                 if (failedQuests.contains(questId)) {
                     notifyListeners("full_sync_failed", listener -> listener.onQuestFailed(questId));
                 } else if (completedQuests.contains(questId)) {
